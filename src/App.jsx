@@ -178,6 +178,22 @@ const centro = poly => {
   return [cx/(6*area), cy/(6*area)];
 };
 const anchoP = poly => Math.max(...poly.map(p=>p[0]))-Math.min(...poly.map(p=>p[0]));
+const altoPoly = poly => Math.max(...poly.map(p=>p[1]))-Math.min(...poly.map(p=>p[1]));
+// Tamaño de la etiqueta de un lote en los mapas de la orden: lo más grande que entre (nombre + ha en dos renglones),
+// para que se lea bien en el teléfono. k = unidades del plano por "punto" de pantalla.
+// Devuelve {fs, l1, l2, l3}: renglón 1 = número de lote, 2 = ha (letra 0,72), 3 = sector si el lote está dividido (0,5).
+// Los lotes pintados van más grandes que el resto.
+const etiquetaLote = (u, k, destacado) => {
+  const l1 = u.dividido ? String(u.label).replace(` ${u.nombre}`, "").trim() || u.label : String(u.label);
+  const l2 = u.ha > 0 ? `${u.ha} ha` : "";
+  const l3 = u.dividido ? u.nombre : "";   // el sector va en un tercer renglón chico
+  // cajaEtq: lugar útil para la etiqueta en lotes con forma rara (en L, en T)
+  const w = (u.cajaEtq?.[0] ?? anchoP(u.poly)) * 0.85, h = (u.cajaEtq?.[1] ?? altoPoly(u.poly)) * 0.85;
+  const alto = l3 ? 2.35 : l2 ? 1.85 : 1.1;
+  const fs = Math.min(w / (Math.max(1.5, l1.length) * 0.6), l2 ? w / (l2.length * 0.58 * 0.72) : 1e9,
+    l3 ? w / (l3.length * 0.58 * 0.5) : 1e9, h / alto, (destacado ? 32 : u.monte ? 13 : 22) * k);
+  return {fs: Math.max(7*k, fs), l1, l2, l3};
+};
 
 // ── Geometría para dividir lotes ─────────────────────────────
 const areaPoly = poly => {
@@ -1221,10 +1237,10 @@ const CAMPOS = [
     {id:"3",label:"L3",ha:15,poly:[[30,20],[215,20],[215,65],[30,65]]},
     {id:"2",label:"L2",ha:10,poly:[[215,20],[395,20],[395,65],[215,65]]},
     {id:"1",label:"L1",ha:25,poly:[[398,20],[800,20],[800,65],[398,65]]},
-    {id:"FRANJA 2",label:"Franja 2",ha:41,poly:[[145,68],[365,68],[365,120],[205,120],[205,236],[145,236]]},
+    {id:"FRANJA 2",label:"Franja 2",ha:41,cxy:[255,94],cajaEtq:[220,52],poly:[[145,68],[365,68],[365,120],[205,120],[205,236],[145,236]]},
     {id:"FRANJA 1",label:"Franja 1",ha:33,poly:[[398,68],[800,68],[800,130],[398,130]]},
     // Picada entre los montes (en T: del camino vecinal al centro y del centro a la ruta); se siembra de maíz para forraje
-    {id:"PICADA",label:"Picada",ha:14,cxy:[300,240],poly:[[387,123],[397,123],[397,432],[387,432],[387,244],[30,244],[30,236],[387,236]]},
+    {id:"PICADA",label:"Picada",ha:14,cxy:[300,240],cajaEtq:[150,34],poly:[[387,123],[397,123],[397,432],[387,432],[387,244],[30,244],[30,236],[387,236]]},
    ]},
   {id:"EL 5",nombre:"El 5",vb:[0,0,960,405],refs:[],
    grises:[
@@ -4172,7 +4188,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
           key: clL(cid, l.id),
           loteId: l.id, secId: null, nombre: "",
           label: l.label||l.id,
-          ha: Number(l.ha)||0, poly: l.poly, cxy: l.cxy, dividido: false,
+          ha: Number(l.ha)||0, poly: l.poly, cxy: l.cxy, cajaEtq: l.cajaEtq, monte: !!l.monte, dividido: false,
         });
       }
     });
@@ -5548,8 +5564,12 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                             stroke={enDiv?"#C0392B":TINTA} strokeWidth={(enDiv?3:pint?2.2:1.2)*k}
                             strokeDasharray={enDiv?`${5*k} ${3*k}`:undefined}/>
                           <g style={{pointerEvents:"none"}}>
-                            <text x={cx} y={cy+(mHa?0:4*k)} fontSize={(w<55*k?10:13)*k} fontWeight="700" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.5} style={pint?{paintOrder:"stroke",stroke:"rgba(0,0,0,0.25)",strokeWidth:2*k}:{}}>{u.label}</text>
-                            {mHa&&<text x={cx} y={cy+13*k} fontSize={9.5*k} textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?0.95:0.45}>{u.ha} ha</text>}
+                            {(() => { const {fs, l1, l2, l3} = etiquetaLote(u, k, pint), borde = pint ? {paintOrder:"stroke",stroke:"rgba(0,0,0,0.35)",strokeWidth:fs*0.12} : {};
+                              return <>
+                                <text x={cx} y={cy+(l2?-0.05:0.35)*fs} fontSize={fs} fontWeight="800" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.6} style={borde}>{l1}</text>
+                                {l2&&<text x={cx} y={cy+0.8*fs} fontSize={fs*0.72} fontWeight="700" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.55} style={borde}>{l2}</text>}
+                                {l3&&<text x={cx} y={cy+1.35*fs} fontSize={fs*0.5} fontWeight="700" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.55} style={borde}>{l3}</text>}
+                              </>; })()}
                           </g>
                         </g>;
                       })}
@@ -5763,7 +5783,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                                 );
                               })}
                             </div>
-                            <svg viewBox={vbConNorte(campo.vb)} style={{width:"100%",height:"auto",display:"block",border:`1px solid ${TINTA}`,background:"#fff",maxHeight:520}}>
+                            <svg viewBox={vbConNorte(campo.vb)} style={{width:"100%",height:"auto",display:"block",border:`1px solid ${TINTA}`,background:"#fff",maxHeight:900}}>
                               {(campo.grises||[]).map((g,j)=>(
                                 <polygon key={`g${j}`} points={g.poly.map(p=>p.join(",")).join(" ")} fill="#EDEBE3" stroke="#B5AF9D" strokeWidth={kk}/>
                               ))}
@@ -5779,13 +5799,14 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                                       fillOpacity={pintado?0.85:1}
                                       stroke={TINTA}
                                       strokeWidth={(pintado?2:1)*kk}/>
-                                    {w>=34*kk && (
+                                    {(() => { const {fs, l1, l2, l3} = etiquetaLote(u, kk, pintado), borde = pintado ? {paintOrder:"stroke",stroke:"rgba(0,0,0,0.35)",strokeWidth:fs*0.12} : {};
+                                      return (
                                       <g style={{pointerEvents:"none"}}>
-                                        <text x={cx} y={cy-2*kk} fontSize={(w<55*kk?9:10.5)*kk} fontWeight="700" textAnchor="middle" fill={pintado?"#fff":TINTA} style={pintado?{paintOrder:"stroke",stroke:"rgba(0,0,0,0.25)",strokeWidth:2*kk}:{}}>{u.label}</text>
-                                        {u.ha>0 && <text x={cx} y={cy+9*kk} fontSize={(w<55*kk?7:8)*kk} textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?0.95:0.6}>{u.ha} ha</text>}
-                                        {pintado && esVar(u.key) && <text x={cx} y={cy+19*kk} fontSize={(w<55*kk?7:8)*kk} fontWeight="800" textAnchor="middle" fill="#fff" style={{paintOrder:"stroke",stroke:"#1E5FA8",strokeWidth:2.5*kk}}>VARIABLE</text>}
-                                      </g>
-                                    )}
+                                        <text x={cx} y={cy+(l2?-0.05:0.35)*fs} fontSize={fs} fontWeight="800" textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?1:0.6} style={borde}>{l1}</text>
+                                        {l2 && <text x={cx} y={cy+0.8*fs} fontSize={fs*0.72} fontWeight="700" textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?1:0.55} style={borde}>{l2}</text>}
+                                        {l3 && <text x={cx} y={cy+1.35*fs} fontSize={fs*0.5} fontWeight="700" textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?1:0.55} style={borde}>{l3}</text>}
+                                        {pintado && esVar(u.key) && <text x={cx} y={cy+(l3?1.9:1.6)*fs} fontSize={fs*0.6} fontWeight="800" textAnchor="middle" fill="#fff" style={{paintOrder:"stroke",stroke:"#1E5FA8",strokeWidth:fs*0.15}}>VARIABLE</text>}
+                                      </g>); })()}
                                   </g>
                                 );
                               })}
