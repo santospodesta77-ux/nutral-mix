@@ -1146,8 +1146,7 @@ const CAMPOS = [
     {id:"2",label:"2",ha:35,poly:[[148,616],[218,616],[218,722],[148,722]]},
     {id:"3",label:"3",ha:98,poly:[[218,616],[395,616],[395,722],[218,722]]},
     {id:"20",label:"20",ha:97,poly:[[395,616],[560,616],[560,722],[395,722]]},
-    {id:"21N",label:"21N",ha:63,poly:[[560,616],[748,616],[748,669],[560,669]]},
-    {id:"21S",label:"21S",ha:32,poly:[[560,669],[748,669],[748,722],[560,722]]},
+    {id:"21",label:"21",ha:95,poly:[[560,616],[748,616],[748,722],[560,722]]},   // antes 21N (63) + 21S (32): se maneja junto
    ]},
   {id:"LA CUCA",nombre:"La Cuca",vb:[0,0,820,700],refs:[],
    lotes:[
@@ -1473,11 +1472,16 @@ const lotesDeReferencia = (s) => {
   return out;
 };
 
+// Lotes que se unieron: los datos viejos con el nombre anterior cuentan para el lote nuevo
+const LOTES_UNIDOS = {"L3H|21": ["21N", "21S"]};
+const NOMBRES_VIEJOS_LOTE = Object.fromEntries(Object.entries(LOTES_UNIDOS).map(([k, v]) => [k.split("|")[1], v]));
+
 // ¿La referencia de la planilla apunta a este lote del mapa?
 const refApuntaALote = (ref, loteId) => {
   const objetivo = normLoteRef(loteId);
   if (!objetivo) return false;
-  return lotesDeReferencia(ref).includes(objetivo);
+  const lotes = lotesDeReferencia(ref);
+  return lotes.includes(objetivo) || (NOMBRES_VIEJOS_LOTE[objetivo] || []).some(v => lotes.includes(v));
 };
 
 function buscarKey(dic, campoId, loteId){
@@ -1499,6 +1503,11 @@ function buscarKey(dic, campoId, loteId){
     // el lote puede venir como "L3H-9B" o "9B"
     const soloLote = l.toUpperCase().replace(/\s+/g,"").replace(new RegExp(`^${campoId.toUpperCase().replace(/\s+/g,"")}-?`), "");
     if(soloLote === objetivo) return dic[key];
+  }
+  // Lote unido: si todavía hay datos con el nombre viejo, usar el primero (ej L3H|21 ← L3H|21N)
+  for(const viejo of (LOTES_UNIDOS[`${campoId}|${loteId}`] || [])){
+    const v = buscarKey(dic, campoId, viejo);
+    if(v !== undefined) return v;
   }
   return undefined;
 }
