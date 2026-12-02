@@ -3026,6 +3026,8 @@ const CULTIVOS_MONITOREO = ["SOJA","MAIZ","GIRASOL","SORGO","MANI","TRIGO","CEBA
 // Estadios en los que tiene sentido contar plantas nacidas
 const ESTADIOS_NACIMIENTO = ["Sembrado sin emerger","VE","VC","V1","V2","V3","V4","Z10","Z12","Z13","Z21","E0","E1","Implantación"];
 const SEMILLAS_POR_BOLSA = {MAIZ:80000, GIRASOL:150000, SORGO:200000};
+// Semillas por bolsa para pasar la densidad de siembra a bolsas/ha (si el cultivo no está, la de maíz)
+const semillasPorBolsa = cultivo => SEMILLAS_POR_BOLSA[baseCv(cultivo)] || 80000;
 const SURCOS = [0.175,0.19,0.21,0.35,0.42,0.52,0.525,0.70];
 const SEMBRADAS_SUGERIDAS = {MAIZ:[60000,65000,70000,75000,80000], GIRASOL:[40000,45000,50000,55000,60000], SOJA:[250000,300000,350000,400000],
   SORGO:[150000,200000,250000], MANI:[150000,180000,200000]};
@@ -4506,7 +4508,17 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
           if(campoK === "d") {
             // Guardamos el texto crudo para que el input pueda mostrar "0," mientras se tipea
             const dNum = parseFloat((valor||"").toString().replace(",","."));
-            return {...p, d: isNaN(dNum) ? 0 : dNum, dTexto: valor};
+            const d = isNaN(dNum) ? 0 : dNum;
+            // Semilla en bolsas: si se tocan las bolsas/ha, la densidad acompaña
+            return {...p, d, dTexto: valor, ...(p.dens ? {dens: Math.round(d * (p.xb || semillasPorBolsa(t.cultivo)))} : {})};
+          }
+          // Siembra: densidad en semillas/ha (para el sembrador) → bolsas/ha (para el registro y los costos)
+          if(campoK === "dens" || campoK === "xb") {
+            const num = parseFloat(String(valor||"").replace(/\./g,"").replace(",","."));
+            const dens = campoK === "dens" ? (isNaN(num) ? 0 : num) : (p.dens || 0);
+            const xb = campoK === "xb" ? (isNaN(num) ? 0 : num) : (p.xb || semillasPorBolsa(t.cultivo));
+            const d = dens > 0 && xb > 0 ? Math.round(dens / xb * 1000) / 1000 : p.d;
+            return {...p, dens, xb, d, dTexto: String(d).replace(".", ",")};
           }
           return p;
         }),
@@ -5490,6 +5502,20 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                             <input type="text" inputMode="decimal" value={p.dTexto !== undefined ? p.dTexto : (p.d || "")} onChange={e=>updateFila(brocha, fi, "d", e.target.value)} placeholder="0" style={{padding:"5px 6px",fontSize:11.5,border:"none",borderLeft:"1px solid #EEE9DC",background:"transparent",fontFamily:"inherit",color:evF.some(x=>x.nivel==="alerta")?"#C0392B":TINTA,fontWeight:evF.some(x=>x.nivel==="alerta")?700:400,textAlign:"right",width:"100%",minWidth:0}}/>
                             <div style={{padding:"5px 6px",fontSize:11,textAlign:"right",borderLeft:"1px solid #EEE9DC",opacity:total>0?1:0.35}}>{total>0?fmtCant(total):"—"}</div>
                             <div style={{padding:"5px 6px",fontSize:11,textAlign:"right",borderLeft:"1px solid #EEE9DC",fontWeight:600,opacity:costo>0?1:0.35}}>{costo>0?fmt(costo):"—"}</div>
+                            {ordTipo === "SIEMBRA" && p.n && p.u === "bolsa" && (
+                              <div style={{gridColumn:"2 / -1",display:"flex",alignItems:"center",gap:5,flexWrap:"wrap",padding:"3px 8px 6px",fontSize:11}}>
+                                <span style={{fontWeight:700}}>🌱 Densidad</span>
+                                <input type="text" inputMode="numeric" value={p.dens ? fmtMiles(p.dens) : ""} placeholder="ej 70.000"
+                                  onChange={e=>updateFila(brocha, fi, "dens", e.target.value)}
+                                  style={{...inputB,width:78,fontSize:11.5,padding:"3px 6px",textAlign:"right"}}/>
+                                <span>semillas/ha · bolsa de</span>
+                                <input type="text" inputMode="numeric" value={fmtMiles(p.xb || semillasPorBolsa(tratActual.cultivo))}
+                                  onChange={e=>updateFila(brocha, fi, "xb", e.target.value)}
+                                  style={{...inputB,width:70,fontSize:11.5,padding:"3px 6px",textAlign:"right"}}/>
+                                <span>semillas</span>
+                                {p.dens > 0 && <span style={{opacity:0.75}}>→ <b>{String(p.d).replace(".", ",")} bolsas/ha</b>{haBrocha > 0 ? ` · ${fmtCant(p.d * haBrocha)} bolsas` : ""}</span>}
+                              </div>
+                            )}
                           </div>
                         );
                       })}
@@ -5888,8 +5914,15 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                                 return (
                                   <tr key={i} style={{borderBottom:"1px solid #EEE9DC"}}>
                                     <td style={{padding:"5px 10px",fontWeight:600}}>{p.n}</td>
-                                    <td style={{padding:"5px 10px",textAlign:"right"}}>{Math.abs(dProm - p.d) > 1e-9 ? <>{dProm.toFixed(3)} <span style={{fontSize:10,opacity:0.7}}>prom.</span></> : p.d.toFixed(3)}</td>
-                                    <td style={{padding:"5px 10px",textAlign:"right"}}>{fmtCant(totalP)}</td>
+                                    {ordTipo === "SIEMBRA" && p.u === "bolsa" && p.dens > 0 ? <>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}><b style={{fontSize:13}}>{fmtMiles(p.dens)} sem/ha</b>
+                                        <div style={{fontSize:10,opacity:0.7}}>{dProm.toFixed(3)} bolsas/ha{Math.abs(dProm - p.d) > 1e-9 ? " prom." : ""}</div></td>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}><b>{fmtCant(totalP)} bolsas</b>
+                                        <div style={{fontSize:10,opacity:0.7}}>de {fmtMiles(p.xb || semillasPorBolsa(t.cultivo))} sem.</div></td>
+                                    </> : <>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}>{Math.abs(dProm - p.d) > 1e-9 ? <>{dProm.toFixed(3)} <span style={{fontSize:10,opacity:0.7}}>prom.</span></> : p.d.toFixed(3)}{ordTipo === "SIEMBRA" && p.u ? <span style={{fontSize:10,opacity:0.7}}> {p.u}/ha</span> : null}</td>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}>{fmtCant(totalP)}{ordTipo === "SIEMBRA" && p.u ? <span style={{fontSize:10,opacity:0.7}}> {p.u === "bolsa" ? "bolsas" : p.u}</span> : null}</td>
+                                    </>}
                                     <td className="no-print" style={{padding:"5px 10px",textAlign:"right"}}>{p.p.toFixed(2)}</td>
                                     <td className="no-print" style={{padding:"5px 10px",textAlign:"right",fontWeight:600}}>{fmt(costoP)}</td>
                                     <td className="no-print" style={{padding:"5px 10px",textAlign:"right"}}>{(costoP/haC).toFixed(2)}</td>
