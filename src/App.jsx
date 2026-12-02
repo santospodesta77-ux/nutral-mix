@@ -3034,7 +3034,7 @@ const CULTIVOS_FINOS = ["TRIGO","CEBADA","AVENA","CENTENO","VERDEO","FINA"];
 const CULTIVOS_MONITOREO = ["SOJA","MAIZ","GIRASOL","SORGO","MANI","TRIGO","CEBADA","AVENA","CENTENO","VERDEO","PASTURA"];
 // Estadios en los que tiene sentido contar plantas nacidas
 const ESTADIOS_NACIMIENTO = ["Sembrado sin emerger","VE","VC","V1","V2","V3","V4","Z10","Z12","Z13","Z21","E0","E1","Implantación"];
-const SEMILLAS_POR_BOLSA = {MAIZ:80000, GIRASOL:150000, SORGO:200000};
+const SEMILLAS_POR_BOLSA = {MAIZ:80000, GIRASOL:180000, SORGO:200000};
 const SURCOS = [0.175,0.19,0.21,0.35,0.42,0.52,0.525,0.70];
 const SEMBRADAS_SUGERIDAS = {MAIZ:[60000,65000,70000,75000,80000], GIRASOL:[40000,45000,50000,55000,60000], SOJA:[250000,300000,350000,400000],
   SORGO:[150000,200000,250000], MANI:[150000,180000,200000]};
@@ -4515,12 +4515,17 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
           if(campoK === "d") {
             // Guardamos el texto crudo para que el input pueda mostrar "0," mientras se tipea
             const dNum = parseFloat((valor||"").toString().replace(",","."));
+            // Semilla en bolsas (maíz, girasol, sorgo): se carga la densidad (plantas/ha) para el sembrador
+            // y las bolsas/ha del registro salen solas. Un número chico (< 1000) se toma como bolsas/ha.
+            const porBolsa = esSemilla(p.n) ? SEMILLAS_POR_BOLSA[baseCv(t.cultivo)] : null;
+            if(porBolsa) {
+              const txt = String(valor||"").trim();
+              const num = parseFloat(txt.includes(",") ? txt.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(txt) ? txt.replace(/\./g, "") : txt);
+              if(isNaN(num) || num <= 0) return {...p, d: 0, dens: 0, dTexto: valor};
+              if(num >= 1000) return {...p, dens: Math.round(num), d: Math.round(num / porBolsa * 10000) / 10000, dTexto: valor};
+              return {...p, d: num, dens: Math.round(num * porBolsa), dTexto: valor};
+            }
             return {...p, d: isNaN(dNum) ? 0 : dNum, dTexto: valor};
-          }
-          // Semilla: densidad para el sembrador (plantas/ha), aparte de la dosis (bolsas o kg/ha) que va al registro
-          if(campoK === "dens") {
-            const num = parseInt(String(valor||"").replace(/\D/g, ""), 10);
-            return {...p, dens: isNaN(num) ? 0 : num};
           }
           return p;
         }),
@@ -5503,17 +5508,14 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                               color={p.prov?COLOR_PROV[p.prov]:TINTA} negrita={!!p.prov}
                               onElegir={n=>updateFila(brocha, fi, "n", n)}
                               onNuevo={t=>{ if(t) setNuevoProd(v=>({...v,n:t})); setFormProd({fila: fi}); }}/>
-                            <input type="text" inputMode="decimal" value={p.dTexto !== undefined ? p.dTexto : (p.d || "")} onChange={e=>updateFila(brocha, fi, "d", e.target.value)} placeholder="0" style={{padding:"5px 6px",fontSize:11.5,border:"none",borderLeft:"1px solid #EEE9DC",background:"transparent",fontFamily:"inherit",color:evF.some(x=>x.nivel==="alerta")?"#C0392B":TINTA,fontWeight:evF.some(x=>x.nivel==="alerta")?700:400,textAlign:"right",width:"100%",minWidth:0}}/>
+                            <input type="text" inputMode="decimal" value={p.dTexto !== undefined ? p.dTexto : (p.dens || p.d || "")} onChange={e=>updateFila(brocha, fi, "d", e.target.value)} placeholder={esSemilla(p.n) && SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)] ? "pl/ha" : "0"} style={{padding:"5px 6px",fontSize:11.5,border:"none",borderLeft:"1px solid #EEE9DC",background:"transparent",fontFamily:"inherit",color:evF.some(x=>x.nivel==="alerta")?"#C0392B":TINTA,fontWeight:evF.some(x=>x.nivel==="alerta")?700:400,textAlign:"right",width:"100%",minWidth:0}}/>
                             <div style={{padding:"5px 6px",fontSize:11,textAlign:"right",borderLeft:"1px solid #EEE9DC",opacity:total>0?1:0.35}}>{total>0?fmtCant(total):"—"}</div>
                             <div style={{padding:"5px 6px",fontSize:11,textAlign:"right",borderLeft:"1px solid #EEE9DC",fontWeight:600,opacity:costo>0?1:0.35}}>{costo>0?fmt(costo):"—"}</div>
-                            {esSemilla(p.n) && (
-                              <div style={{gridColumn:"2 / -1",display:"flex",alignItems:"center",gap:5,flexWrap:"wrap",padding:"3px 8px 6px",fontSize:11}}>
-                                <span style={{fontWeight:700}}>🌱 Densidad para el sembrador</span>
-                                <input type="text" inputMode="numeric" value={p.dens ? fmtMiles(p.dens) : ""} placeholder="ej 45.000"
-                                  onChange={e=>updateFila(brocha, fi, "dens", e.target.value)}
-                                  style={{...inputB,width:82,fontSize:11.5,padding:"3px 6px",textAlign:"right"}}/>
-                                <span>plantas/ha</span>
-                                <span style={{opacity:0.6}}>· la dosis de arriba ({String(p.d||0).replace(".", ",")} {p.u === "bolsa" ? "bolsas" : (p.u||"")}/ha) es la que va al registro</span>
+                            {esSemilla(p.n) && SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)] && (
+                              <div style={{gridColumn:"2 / -1",padding:"2px 8px 6px",fontSize:11,opacity:p.dens?1:0.65}}>
+                                {p.dens > 0
+                                  ? <>🌱 <b>{fmtMiles(p.dens)} plantas/ha</b> para el sembrador = <b>{String(p.d).replace(".", ",")} bolsas/ha</b>{haBrocha > 0 ? ` · ${fmtCant(p.d * haBrocha)} bolsas` : ""} al registro <span style={{opacity:0.6}}>(bolsa de {fmtMiles(SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)])} semillas)</span></>
+                                  : <>🌱 Poné la densidad en plantas/ha (ej 45.000): las bolsas para el registro se calculan solas (bolsa de {fmtMiles(SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)])} semillas).</>}
                               </div>
                             )}
                           </div>
