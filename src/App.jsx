@@ -2776,12 +2776,16 @@ function VistaPrecios({productos, precios, sync, onGuardar}){
   useEffect(() => { setEditados(aTexto(precios.precios)); }, [precios]);
   const [cat, setCat] = useState("SEM");
   const [busca, setBusca] = useState("");
+  // Tipo de semilla (maíz / girasol / sorgo en bolsas, o a granel): define cómo la densidad pasa a bolsas en Nueva labor
+  const [especies, setEspecies] = useState(() => ({...(precios.especies || {})}));
+  useEffect(() => { setEspecies({...(precios.especies || {})}); }, [precios]);
+  const especiesCambiadas = JSON.stringify(especies) !== JSON.stringify(precios.especies || {});
 
   const num = t => { const x = parseFloat(String(t).replace(/\./g, "").replace(",", ".")); return isNaN(x) ? null : x; };
   // Lo que se guarda: sólo los precios que difieren del original
   const final = {};
   Object.entries(editados).forEach(([n, t]) => { const v = num(t); if(v != null && v !== original[n]) final[n] = v; });
-  const cambiado = JSON.stringify(final) !== JSON.stringify(precios.precios || {});
+  const cambiado = JSON.stringify(final) !== JSON.stringify(precios.precios || {}) || especiesCambiadas;
   const invalidos = Object.entries(editados).filter(([, t]) => String(t).trim() !== "" && num(t) == null).map(([n]) => n);
 
   const palabras = normBusca(busca).split(/\s+/).filter(Boolean);
@@ -2800,8 +2804,8 @@ function VistaPrecios({productos, precios, sync, onGuardar}){
           </div>
         </div>
         <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-          <button disabled={!cambiado} onClick={()=>setEditados(aTexto(precios.precios))} style={{...btn("transparent",TINTA),opacity:cambiado?1:0.4}}>Descartar cambios</button>
-          <button disabled={!cambiado || invalidos.length>0} onClick={()=>onGuardar({...precios, version:1, precios:final})}
+          <button disabled={!cambiado} onClick={()=>{ setEditados(aTexto(precios.precios)); setEspecies({...(precios.especies || {})}); }} style={{...btn("transparent",TINTA),opacity:cambiado?1:0.4}}>Descartar cambios</button>
+          <button disabled={!cambiado || invalidos.length>0} onClick={()=>onGuardar({...precios, version:1, precios:final, especies})}
             style={{...btn(cambiado&&!invalidos.length?"#2E7D32":"#B5AF9D","#fff"),border:"none"}}>💾 Guardar precios</button>
         </div>
         {invalidos.length>0 && <div style={{width:"100%",fontSize:12,color:"#C0392B"}}>Revisá el número en: {invalidos.join(", ")}</div>}
@@ -2833,6 +2837,13 @@ function VistaPrecios({productos, precios, sync, onGuardar}){
               <div style={{minWidth:0,overflowWrap:"anywhere"}} title={p.n}>
                 {p.n}{p.prov==="PROPIO" && <span style={{fontSize:10.5,color:"#1E5FA8",marginLeft:5}}>mío</span>}
                 <div style={{fontSize:11,opacity:0.6}}>por {p.u || "unidad"} · original {original[p.n] ? fmtCant(original[p.n]) : "sin precio"}</div>
+                {p.cat === "SEM" && (
+                  <select value={especies[p.n] || ""} onChange={e=>setEspecies(x=>{ const n={...x}; if(e.target.value) n[p.n]=e.target.value; else delete n[p.n]; return n; })}
+                    style={{marginTop:3,fontSize:11.5,padding:"2px 5px",borderRadius:5,border:`1px solid ${especies[p.n]?"#C9A227":"#C8C2B0"}`,background:"#FFFDF7",color:TINTA,fontFamily:"inherit"}}>
+                    <option value="">{especieInferida(p.n) ? `Automático: ${(ESPECIES_SEMILLA.find(([k]) => k === especieInferida(p.n))||[,""])[1]}` : "Tipo de semilla: según el cultivo"}</option>
+                    {ESPECIES_SEMILLA.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+                  </select>
+                )}
               </div>
               <input inputMode="decimal" value={valor} onChange={e=>setEditados(x=>({...x,[p.n]:e.target.value}))}
                 style={{width:"100%",boxSizing:"border-box",padding:"5px 7px",fontSize:12.5,textAlign:"right",borderRadius:6,fontFamily:"inherit",
@@ -3035,6 +3046,19 @@ const CULTIVOS_MONITOREO = ["SOJA","MAIZ","GIRASOL","SORGO","MANI","TRIGO","CEBA
 // Estadios en los que tiene sentido contar plantas nacidas
 const ESTADIOS_NACIMIENTO = ["Sembrado sin emerger","VE","VC","V1","V2","V3","V4","Z10","Z12","Z13","Z21","E0","E1","Implantación"];
 const SEMILLAS_POR_BOLSA = {MAIZ:80000, GIRASOL:180000, SORGO:200000};
+// Tipo de cada semilla: MAIZ / GIRASOL / SORGO van en bolsas (la densidad se pasa a bolsas), GRANEL va en kg/ha.
+// Se elige en la pestaña Precios; si no se eligió, se deduce del nombre.
+const ESPECIES_SEMILLA = [["MAIZ","Maíz (bolsa 80.000)"],["GIRASOL","Girasol (bolsa 180.000)"],["SORGO","Sorgo (bolsa 200.000)"],["GRANEL","A granel (kg/ha)"]];
+const especieInferida = n => {
+  const t = normBusca(n);
+  if(/maiz|^dk|^ax ?\d|^p\d{4}|^lt ?\d|^nk ?\d|^ks ?\d/.test(t)) return "MAIZ";
+  if(/girasol|^adv|^syn|paraiso|^aguara|^acA ?\d/i.test(t)) return "GIRASOL";
+  if(/sorgo/.test(t)) return "SORGO";
+  if(/soja|^sj|^dm ?\d|^ns ?\d|propi|trigo|cebada|avena|centeno|vicia|pastura|alfalfa/.test(t)) return "GRANEL";
+  return "";
+};
+// Dosis legible: 45 → "45", 0.5 → "0,5", 0.035 → "0,035" (sin el punto que parece de miles)
+const fmtNum3 = n => n == null || isNaN(n) ? "—" : Number(n).toLocaleString("es-AR", {maximumFractionDigits:3});
 const SURCOS = [0.175,0.19,0.21,0.35,0.42,0.52,0.525,0.70];
 const SEMBRADAS_SUGERIDAS = {MAIZ:[60000,65000,70000,75000,80000], GIRASOL:[40000,45000,50000,55000,60000], SOJA:[250000,300000,350000,400000],
   SORGO:[150000,200000,250000], MANI:[150000,180000,200000]};
@@ -4517,7 +4541,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
             const dNum = parseFloat((valor||"").toString().replace(",","."));
             // Semilla en bolsas (maíz, girasol, sorgo): se carga la densidad (plantas/ha) para el sembrador
             // y las bolsas/ha del registro salen solas. Un número chico (< 1000) se toma como bolsas/ha.
-            const porBolsa = esSemilla(p.n) ? SEMILLAS_POR_BOLSA[baseCv(t.cultivo)] : null;
+            const porBolsa = porBolsaDe(p.n, t.cultivo);
             if(porBolsa) {
               const txt = String(valor||"").trim();
               const num = parseFloat(txt.includes(",") ? txt.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(txt) ? txt.replace(/\./g, "") : txt);
@@ -4581,6 +4605,11 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
   const productosDisponibles = TODOS_PRODUCTOS.filter(p => categoriaDelTipo(ordTipo).includes(p.cat));
   // ¿Es semilla? (catálogo o producto propio cargado como semilla, o el nombre lo dice)
   const esSemilla = n => !!n && ((TODOS_PRODUCTOS.find(x => normBusca(x.n) === normBusca(n)) || {}).cat === "SEM" || /semilla/i.test(n));
+  // Semillas por bolsa de un producto (null = a granel o no es semilla). Si el tipo no se sabe, se usa el cultivo del tratamiento.
+  const especieDe = n => precios.especies?.[n] || especieInferida(n);
+  const porBolsaDe = (n, cultivo) => { if(!esSemilla(n)) return null; const e = especieDe(n);
+    return e === "GRANEL" ? null : SEMILLAS_POR_BOLSA[e] || SEMILLAS_POR_BOLSA[baseCv(cultivo)] || null; };
+  const unidadDe = (p, cultivo) => porBolsaDe(p.n, cultivo) ? "bolsas" : esSemilla(p.n) ? "kg" : p.u === "bolsa" ? "bolsas" : (p.u || "");
 
   // ── Productos propios ──
   const agregarProductoPropio = () => {
@@ -5188,7 +5217,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
           const totalesGenerales = {};
           tratamientosActivos.forEach(t => {
             t.filasActivas.forEach(p => {
-              if(!totalesGenerales[p.n]) totalesGenerales[p.n] = {n:p.n, u:p.u, p:p.p, total:0, costo:0};
+              if(!totalesGenerales[p.n]) totalesGenerales[p.n] = {n:p.n, u:unidadDe(p, t.cultivo), p:p.p, total:0, costo:0};
               const cantP = cantTrat(t, p);
               totalesGenerales[p.n].total += cantP;
               totalesGenerales[p.n].costo += cantP * (p.p||0);
@@ -5508,14 +5537,14 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                               color={p.prov?COLOR_PROV[p.prov]:TINTA} negrita={!!p.prov}
                               onElegir={n=>updateFila(brocha, fi, "n", n)}
                               onNuevo={t=>{ if(t) setNuevoProd(v=>({...v,n:t})); setFormProd({fila: fi}); }}/>
-                            <input type="text" inputMode="decimal" value={p.dTexto !== undefined ? p.dTexto : (p.dens || p.d || "")} onChange={e=>updateFila(brocha, fi, "d", e.target.value)} placeholder={esSemilla(p.n) && SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)] ? "pl/ha" : "0"} style={{padding:"5px 6px",fontSize:11.5,border:"none",borderLeft:"1px solid #EEE9DC",background:"transparent",fontFamily:"inherit",color:evF.some(x=>x.nivel==="alerta")?"#C0392B":TINTA,fontWeight:evF.some(x=>x.nivel==="alerta")?700:400,textAlign:"right",width:"100%",minWidth:0}}/>
+                            <input type="text" inputMode="decimal" value={p.dTexto !== undefined ? p.dTexto : (p.dens || p.d || "")} onChange={e=>updateFila(brocha, fi, "d", e.target.value)} placeholder={porBolsaDe(p.n, tratActual.cultivo) ? "pl/ha" : "0"} style={{padding:"5px 6px",fontSize:11.5,border:"none",borderLeft:"1px solid #EEE9DC",background:"transparent",fontFamily:"inherit",color:evF.some(x=>x.nivel==="alerta")?"#C0392B":TINTA,fontWeight:evF.some(x=>x.nivel==="alerta")?700:400,textAlign:"right",width:"100%",minWidth:0}}/>
                             <div style={{padding:"5px 6px",fontSize:11,textAlign:"right",borderLeft:"1px solid #EEE9DC",opacity:total>0?1:0.35}}>{total>0?fmtCant(total):"—"}</div>
                             <div style={{padding:"5px 6px",fontSize:11,textAlign:"right",borderLeft:"1px solid #EEE9DC",fontWeight:600,opacity:costo>0?1:0.35}}>{costo>0?fmt(costo):"—"}</div>
-                            {esSemilla(p.n) && SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)] && (
+                            {porBolsaDe(p.n, tratActual.cultivo) && (
                               <div style={{gridColumn:"2 / -1",padding:"2px 8px 6px",fontSize:11,opacity:p.dens?1:0.65}}>
                                 {p.dens > 0
-                                  ? <>🌱 <b>{fmtMiles(p.dens)} plantas/ha</b> para el sembrador = <b>{String(p.d).replace(".", ",")} bolsas/ha</b>{haBrocha > 0 ? ` · ${fmtCant(p.d * haBrocha)} bolsas` : ""} al registro <span style={{opacity:0.6}}>(bolsa de {fmtMiles(SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)])} semillas)</span></>
-                                  : <>🌱 Poné la densidad en plantas/ha (ej 45.000): las bolsas para el registro se calculan solas (bolsa de {fmtMiles(SEMILLAS_POR_BOLSA[baseCv(tratActual.cultivo)])} semillas).</>}
+                                  ? <>🌱 <b>{fmtMiles(p.dens)} plantas/ha</b> para el sembrador = <b>{String(p.d).replace(".", ",")} bolsas/ha</b>{haBrocha > 0 ? ` · ${fmtCant(p.d * haBrocha)} bolsas` : ""} al registro <span style={{opacity:0.6}}>(bolsa de {fmtMiles(porBolsaDe(p.n, tratActual.cultivo))} semillas)</span></>
+                                  : <>🌱 Poné la densidad en plantas/ha (ej 45.000): las bolsas para el registro se calculan solas (bolsa de {fmtMiles(porBolsaDe(p.n, tratActual.cultivo))} semillas).</>}
                               </div>
                             )}
                           </div>
@@ -5918,11 +5947,11 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                                     <td style={{padding:"5px 10px",fontWeight:600}}>{p.n}</td>
                                     {p.dens > 0 && esSemilla(p.n) ? <>
                                       <td style={{padding:"5px 10px",textAlign:"right"}}><b style={{fontSize:13}}>{fmtMiles(p.dens)} pl/ha</b>
-                                        <div style={{fontSize:10,opacity:0.7}}>{dProm.toFixed(3)} {p.u === "bolsa" ? "bolsas" : (p.u||"")}/ha{Math.abs(dProm - p.d) > 1e-9 ? " prom." : ""}</div></td>
-                                      <td style={{padding:"5px 10px",textAlign:"right"}}><b>{fmtCant(totalP)} {p.u === "bolsa" ? "bolsas" : (p.u||"")}</b></td>
+                                        <div style={{fontSize:10,opacity:0.7}}>{fmtNum3(dProm)} {unidadDe(p, t.cultivo)}/ha{Math.abs(dProm - p.d) > 1e-9 ? " prom." : ""}</div></td>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}><b>{fmtCant(totalP)} {unidadDe(p, t.cultivo)}</b></td>
                                     </> : <>
-                                      <td style={{padding:"5px 10px",textAlign:"right"}}>{Math.abs(dProm - p.d) > 1e-9 ? <>{dProm.toFixed(3)} <span style={{fontSize:10,opacity:0.7}}>prom.</span></> : p.d.toFixed(3)}{ordTipo === "SIEMBRA" && p.u ? <span style={{fontSize:10,opacity:0.7}}> {p.u}/ha</span> : null}</td>
-                                      <td style={{padding:"5px 10px",textAlign:"right"}}>{fmtCant(totalP)}{ordTipo === "SIEMBRA" && p.u ? <span style={{fontSize:10,opacity:0.7}}> {p.u === "bolsa" ? "bolsas" : p.u}</span> : null}</td>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}><b>{fmtNum3(dProm)}</b> <span style={{fontSize:10.5,opacity:0.75}}>{unidadDe(p, t.cultivo)}/ha</span>{Math.abs(dProm - p.d) > 1e-9 ? <span style={{fontSize:10,opacity:0.7}}> prom.</span> : null}</td>
+                                      <td style={{padding:"5px 10px",textAlign:"right"}}>{fmtCant(totalP)} <span style={{fontSize:10.5,opacity:0.75}}>{unidadDe(p, t.cultivo)}</span></td>
                                     </>}
                                     <td className="no-print" style={{padding:"5px 10px",textAlign:"right"}}>{p.p.toFixed(2)}</td>
                                     <td className="no-print" style={{padding:"5px 10px",textAlign:"right",fontWeight:600}}>{fmt(costoP)}</td>
