@@ -332,3 +332,139 @@ export function recomendar(ix, {cultivo, barbecho, malezas, cultivosLotes, cat =
   }).sort((a, b) => b.cubre.length - a.cubre.length || a.rot.length - b.rot.length || String(a.n).localeCompare(String(b.n)));
 }
 export const sinMalezasReconocidas = (ix, malezas) => malezas.filter(m => !malezasCasafe(ix, m).length);
+
+// ── Técnica de aplicación (caudal, presión, pastillas, gota) ─────────────
+// Reglas generales de buenas prácticas (orientativas) + lo que dice el marbete en CASAFE (pa.ap)
+const PERFILES = {
+  contacto:    {nombre:"contacto",         caudal:[100,150], gota:"fina a media (150–250 µm)",  g:1, impactos:50, pastilla:"abanico plano estándar o doble abanico", presion:[3,4]},
+  fungicida:   {nombre:"fungicida",        caudal:[100,150], gota:"fina a media (150–250 µm)",  g:1, impactos:50, pastilla:"cono hueco o doble abanico",             presion:[4,6]},
+  insecticida: {nombre:"insecticida",      caudal:[80,120],  gota:"fina a media (150–250 µm)",  g:1, impactos:40, pastilla:"cono hueco o doble abanico",             presion:[3,5]},
+  graminicida: {nombre:"graminicida",      caudal:[80,120],  gota:"media (200–300 µm)",         g:2, impactos:30, pastilla:"abanico plano antideriva",               presion:[3,4]},
+  sistemico:   {nombre:"sistémico",        caudal:[70,100],  gota:"media (250–350 µm)",         g:2, impactos:30, pastilla:"abanico plano antideriva",               presion:[3,5]},
+  residual:    {nombre:"residual (suelo)", caudal:[80,120],  gota:"media a gruesa (300–400 µm)",g:3, impactos:20, pastilla:"antideriva o inducción de aire",         presion:[3,5]},
+  hormonal:    {nombre:"hormonal",         caudal:[70,100],  gota:"gruesa (más de 350 µm)",     g:3, impactos:20, pastilla:"inducción de aire",                      presion:[4,6]},
+};
+export function tiposDeActivo(p){
+  if(!p) return [];
+  const ac = (p.ac || []).join(" ").toLowerCase(), h = p.h || [], uso = String(p.uso || "").toLowerCase(), cat = p.cat || [];
+  if(cat.includes("FUN")) return ["fungicida"];
+  if(cat.includes("INS") || cat.includes("ACA")) return ["insecticida"];
+  const t = [];
+  if(h.includes("4")) t.push("hormonal");
+  if(h.includes("1")) t.push("graminicida");
+  if((/contacto/.test(ac) && !/sist[eé]mic/.test(ac)) || h.includes("22") || h.includes("10")) t.push("contacto");
+  if(/residual/.test(ac) || /pre-?emerg/.test(uso)) t.push("residual");
+  if(!t.length || (/sist[eé]mic/.test(ac) && !t.includes("hormonal") && !t.includes("graminicida"))) t.push("sistemico");
+  return [...new Set(t)];
+}
+const n_ = s => Number(String(s).replace(",", "."));
+const terrestre = f => !/a[eé]re|avi[oó]n|mochila|manual|banda|surco|chorro|drench|inmersi|riego|goteo|tronco|plantines/i.test(f);
+// Números que el marbete da en sus frases de técnica
+export function numerosMarbete(p){
+  const ap = p?.ap || {}, out = {};
+  (ap.caudal || []).filter(terrestre).forEach(f => {
+    let m = f.match(/(\d{2,3})\s*(?:-|–|a|y)\s*(\d{2,3})\s*(?:l|lts|litros)\b/i);
+    let r = m ? [n_(m[1]), n_(m[2])] : null;
+    if(!r){ m = f.match(/(?:no (?:menor|inferior)(?:es)?|m[ií]nimo|superior|al menos)[^\d]{0,30}(\d{2,3})\s*(?:l|lts|litros)\b/i); if(m) r = [n_(m[1]), null]; }
+    if(!r){ m = f.match(/(\d{2,3})\s*(?:l|lts|litros)\s*(?:\/\s*ha|de agua|de caldo)/i); if(m) r = [n_(m[1]), n_(m[1])]; }
+    if(r && r[0] >= 30 && r[0] <= 400 && (!out.caudal || r[0] > out.caudal[0])) out.caudal = r;
+  });
+  [...(ap.gota || []), ...(ap.caudal || [])].filter(terrestre).forEach(f => {
+    let m = f.match(/(\d{2,3})\s*(?:-|–|a)?\s*(\d{2,3})?\s*gotas\s*(?:\/|por)\s*cm/i);
+    if(m && (!out.impactos || n_(m[1]) > out.impactos)) out.impactos = n_(m[1]);
+    m = f.match(/(\d{2,3})\s*(?:-|–|a)\s*(\d{2,3})\s*micr/i); if(m) out.micrones = [n_(m[1]), n_(m[2])];
+    m = f.match(/(\d{2,3})\s*(?:-|–|a)?\s*(\d{2,3})?\s*(?:lbs?|libras)\s*(?:\/|por)\s*pulg/i);
+    if(m){ const a = n_(m[1]) * 0.069, b = n_(m[2] || m[1]) * 0.069; out.presion = [Math.round(a * 10) / 10, Math.round(b * 10) / 10]; }
+    m = f.match(/(\d(?:[.,]\d)?)\s*(?:-|–|a)\s*(\d(?:[.,]\d)?)\s*bar\b/i); if(m) out.presion = [n_(m[1]), n_(m[2])];
+    m = f.match(/abanico plano|cono hueco|cono lleno|inducci[oó]n de aire|antideriva|doble abanico/i); if(m) out.pastilla = m[0].toLowerCase();
+  });
+  (ap.clima || []).forEach(f => { const m = f.match(/vientos?[^.]{0,40}?(?:superiores|mayores|m[aá]s de|>)\s*(?:a\s*)?(?:los\s*)?(\d{1,2})\s*km/i);
+    if(m && (!out.viento || n_(m[1]) < out.viento)) out.viento = n_(m[1]); });
+  return out;
+}
+const PASO_COAD_RE = /CORRECTOR|SECUESTRANTE|ACONDICIONADOR|SULFATO DE AMONIO|SULFASTER|PH\b/;
+export function recomendarEquipo(ix, productos, asignados){
+  const activos = [];
+  productos.filter(p => p.n).forEach(p => paDe(p.n, asignados).forEach(id => { const pa = ix.pa.get(id); if(pa && !activos.some(a => a.id === id)) activos.push({id, pa, prod: p.n, tipos: tiposDeActivo(pa), num: numerosMarbete(pa)}); }));
+  if(!activos.length) return null;
+  const tipos = [...new Set(activos.flatMap(a => a.tipos))];
+  const perf = tipos.map(t => PERFILES[t]).filter(Boolean);
+  const notas = [];
+  // Caudal: el más exigente de los tipos, y nunca menos de lo que pide el marbete
+  let caudal = [Math.max(...perf.map(p => p.caudal[0])), Math.max(...perf.map(p => p.caudal[1]))];
+  activos.forEach(a => { const c = a.num.caudal; if(!c) return;
+    notas.push(`${nombreLindo(ix, [a.id])}: el marbete pide ${c[1] && c[1] !== c[0] ? `${c[0]}–${c[1]}` : `${c[1] ? "" : "mínimo "}${c[0]}`} L/ha.`);
+    if(c[0] > caudal[0]) caudal = [c[0], Math.max(caudal[1], c[1] || c[0])]; });
+  // Gota/pastilla: si hay hormonales manda la deriva; si hay contacto/fungicida manda la cobertura
+  const finos = tipos.some(t => PERFILES[t]?.g === 1), gruesos = tipos.includes("hormonal");
+  let base;
+  if(finos && gruesos){ base = {...PERFILES.sistemico, gota:"media (250–300 µm)", pastilla:"doble abanico con inducción de aire (bajo calibre)", presion:[4,5]};
+    notas.push("La mezcla junta un producto que necesita cobertura (gota fina) con un hormonal (gota gruesa por deriva): usar gota media con pastilla antideriva y subir el caudal; mejor separar las aplicaciones si hay cultivos sensibles cerca."); }
+  else if(gruesos) base = PERFILES.hormonal;
+  else base = [...perf].sort((a, b) => a.g - b.g)[0];
+  const impactos = Math.max(...perf.map(p => p.impactos), ...activos.map(a => a.num.impactos || 0));
+  activos.forEach(a => { if(a.num.presion) notas.push(`${nombreLindo(ix, [a.id])}: el marbete indica ${a.num.presion[0] === a.num.presion[1] ? a.num.presion[0] : `${a.num.presion[0]}–${a.num.presion[1]}`} bar${a.num.pastilla ? ` con ${a.num.pastilla}` : ""}.`); });
+  const viento = Math.min(gruesos ? 10 : 15, ...activos.map(a => a.num.viento || 99));
+  return {
+    tipos: tipos.map(t => PERFILES[t]?.nombre || t), caudal, gota: base.gota, pastilla: base.pastilla,
+    presion: base.presion, impactos, viento, notas,
+    caudalSugerido: Math.round((caudal[0] + caudal[1]) / 2 / 10) * 10,
+  };
+}
+
+// ── Informe de eficiencia de la aplicación ───────────────────────────────
+// Resistencias reportadas en Argentina (REM-AAPRESID), orientativo: maleza → grupos HRAC
+export const RESISTENCIAS_AR = {
+  "RAMA NEGRA":["9","2"], "YUYO COLORADO":["9","2","4"], "SORGO DE ALEPO":["9","1"], "RAIGRAS":["9","1","2"],
+  "PATA DE GANSO":["9","1"], "CAPIN":["9"], "CHLORIS":["9"], "NABO":["9","2"], "NABO / MOSTACILLA":["9","2"], "AVENA GUACHA":["1"],
+};
+const CAMPO_MONIT = {HER:"malezas", INS:"plagas", FUN:"enfermedades"};
+export function informeAplicacion(ix, t, ctx = {}){
+  const prods = (t.productos || []).filter(p => p.n && p.d > 0);
+  const activos = [];
+  prods.forEach(p => paDe(p.n, ctx.asignados).forEach(id => { const pa = ix.pa.get(id); if(pa && !activos.some(a => a.id === id)) activos.push({id, pa, prod: p.n, tipos: tiposDeActivo(pa)}); }));
+  if(!activos.length) return null;
+  const barb = esBarbecho(t.etiqueta) || !t.cultivo;
+  const cvs = [...(barb ? ["BARBECHO"] : []), ...cultivosCasafe(t.cultivo)];
+  const grupos = [...new Set(activos.flatMap(a => a.pa.h || []))].filter(g => g && g !== "0");
+  // Objetivos: lo anotado en el monitoreo, por categoría
+  const objetivos = [];
+  Object.entries(CAMPO_MONIT).forEach(([cat, campo]) => (ctx.monitoreo?.[campo] || []).forEach(m => {
+    const idx = new Set(malezasCasafe(ix, m));
+    const res = RESISTENCIAS_AR[normC(m)] || [];
+    const efectivos = [], resistidos = [];
+    activos.forEach(a => {
+      const recs = (ix.recPorPa.get(a.id) || []).filter(r => cvs.includes(r.cv) && (!r.cat || r.cat === cat));
+      if(!recs.some(r => r.mz.some(i => idx.has(i)))) return;
+      const gs = cat === "HER" ? (a.pa.h || []).filter(g => g !== "0") : (a.pa.gr || []);
+      const ok = cat === "HER" ? gs.filter(g => !res.includes(g)) : gs;
+      if(ok.length || !gs.length) efectivos.push({n: nombreLindo(ix, [a.id]), g: ok.length ? ok : gs});
+      else resistidos.push({n: nombreLindo(ix, [a.id]), g: gs});
+    });
+    const modos = new Set(efectivos.flatMap(e => e.g)).size || efectivos.length;
+    objetivos.push({cat, m, reconocida: idx.size > 0, efectivos, resistidos, modos, res,
+      estado: !idx.size ? "?" : modos >= 2 ? "doble" : modos === 1 ? "simple" : "sin"});
+  }));
+  const evaluables = objetivos.filter(o => o.reconocida);
+  const puntaje = evaluables.length ? Math.round(evaluables.reduce((s, o) => s + Math.min(o.modos, 2) / 2, 0) / evaluables.length * 100) : null;
+  // Residualidad e incorporación
+  const residuales = activos.filter(a => a.tipos.includes("residual")).map(a => ({n: nombreLindo(ix, [a.id]), h: a.pa.h || [],
+    incorp: [...(a.pa.ap?.incorp || []), ...(a.pa.ap?.lluvia || [])].filter(f => /incorpor|activ|lluvia|mm/i.test(f)).slice(0, 2)}));
+  // Condiciones (marbete) y lluvia posterior
+  const condiciones = [], lluvia = [];
+  activos.forEach(a => { const nm = nombreLindo(ix, [a.id]);
+    (a.pa.ap?.clima || []).filter(f => /viento|temperatura|humedad|roc[ií]o|inversi/i.test(f)).slice(0, 2).forEach(f => condiciones.push({n: nm, f}));
+    (a.pa.ap?.lluvia || []).filter(f => /hora|minuto|inmediat/i.test(f)).slice(0, 1).forEach(f => lluvia.push({n: nm, f}));
+  });
+  // Advertencias agronómicas de la mezcla
+  const adv = [];
+  const tiene = g => activos.some(a => (a.pa.h || []).includes(g));
+  if(tiene("1") && tiene("4")) adv.push("Graminicida (HRAC 1) junto con hormonal (HRAC 4): hay antagonismo y baja el control de gramíneas. Conviene subir la dosis de graminicida o separarlo unos 7 días.");
+  if(tiene("9") && tiene("22")) adv.push("Glifosato con paraquat/diquat: el contacto quema rápido la hoja y corta la translocación del glifosato. Mejor en secuencia (primero sistémico, después contacto).");
+  if((tiene("9") || tiene("10")) && !prods.some(p => PASO_COAD_RE.test(normC(p.n)))) adv.push("Glifosato/glufosinato sin corrector: con agua dura pierde eficacia. Medir dureza y pH (ideal 5–6) y usar secuestrante o sulfato de amonio.");
+  if(tiene("4")) adv.push("Hormonal en la mezcla: cuidar la deriva hacia girasol, soja no tolerante, algodón, frutales y hortícolas linderos; no aplicar con inversión térmica.");
+  if(barb && !residuales.length && tiene("9")) adv.push("Barbecho sin residual: controla lo nacido pero no frena nuevos nacimientos (rama negra, yuyo colorado). Evaluá sumar un residual.");
+  const repetidos = grupos.filter(g => (ctx.historialHrac?.[g] || []).filter(c => (ctx.campanasPrevias || []).includes(c)).length >= 2);
+  return {activos: activos.map(a => ({n: nombreLindo(ix, [a.id]), prod: a.prod, h: a.pa.h || [], gr: a.pa.gr || [], tipos: a.tipos, tiposN: a.tipos.map(x => PERFILES[x]?.nombre || x), mo: a.pa.mo || []})),
+    grupos, objetivos, puntaje, residuales, condiciones, lluvia, adv, repetidos, barbecho: barb};
+}
