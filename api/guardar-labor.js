@@ -5,6 +5,7 @@
 // La hoja "registro" es una tabla plana. Columnas (empezando en A):
 // A fecha | B productor | C campo | D lote | E campo lote | F productos |
 // G dosis | H ha | I total | J precio | K $us totales | L cultivo | M orden | N dosis (FIJA / VARIABLE, siembra y fertilización)
+// O principio activo (CASAFE) | P grupo HRAC — sólo en las filas de herbicidas, para el control de rotación y resistencia
 //
 // M orden: id de la orden de la app. Si la misma orden se guarda otra vez (corregida),
 // sus filas se reescriben en el mismo lugar en vez de agregarse de nuevo.
@@ -80,7 +81,7 @@ export default async function handler(req, res) {
         filas.push([
           fechaAR, orden.productor, campo, loteId, campoLote,
           tipo, "", fmtNum(ha, 1), "", fmtNum(precioLabor, 2),
-          fmtNum(ha * precioLabor, 1), cultivo, idOrden, tipoDosis,
+          fmtNum(ha * precioLabor, 1), cultivo, idOrden, tipoDosis, "", "",
         ]);
         for (const p of productos) {
           const dosis = dosisDe(p);
@@ -90,6 +91,7 @@ export default async function handler(req, res) {
             fechaAR, orden.productor, campo, loteId, campoLote,
             p.n, fmtNum(dosis, 3), fmtNum(ha, 1), fmtNum(total, 2),
             fmtNum(p.p, 2), fmtNum(costo, 1), cultivo, idOrden, tipoDosis,
+            String(p.pa || "").slice(0, 120), String(p.hrac || "").slice(0, 20),
           ]);
         }
       }
@@ -129,9 +131,9 @@ export default async function handler(req, res) {
       await sheets.spreadsheets.batchUpdate({ spreadsheetId: PLANILLA_LABORES, requestBody: { requests: pedidos } });
     }
     // Títulos de las columnas nuevas (M orden, N dosis fija/variable)
-    if (idOrden) await sheets.spreadsheets.values.update({ spreadsheetId: PLANILLA_LABORES, range: `${HOJA}!M1:N1`, valueInputOption: "RAW", requestBody: { values: [["orden", "dosis"]] } });
+    if (idOrden) await sheets.spreadsheets.values.update({ spreadsheetId: PLANILLA_LABORES, range: `${HOJA}!M1:P1`, valueInputOption: "RAW", requestBody: { values: [["orden", "dosis", "principio activo", "HRAC"]] } });
     const filaFin = filaInicio + filas.length - 1;
-    const rango = `${HOJA}!A${filaInicio}:N${filaFin}`;
+    const rango = `${HOJA}!A${filaInicio}:P${filaFin}`;
 
     // 3) Escribir con update en posición explícita
     await sheets.spreadsheets.values.update({
