@@ -577,7 +577,7 @@ const TIPOS_TRATAMIENTO = ["Barbecho corto","Barbecho largo","Presiembra","Preem
 const CULTIVOS_ORDEN = ["MAIZ","SOJA","GIRASOL","SORGO","MANI","TRIGO","CEBADA","AVENA",
   "CENTENO","VERDEO","PASTURA","AGROPIRO","COBERTURA"];
 
-const COLORES_APP = ["#E2574C","#3B82C4","#43A047","#F2B707","#7E57C2","#00897B"];
+const COLORES_APP = ["#E2574C","#3B82C4","#43A047","#F2B707","#7E57C2","#00897B","#EC407A","#8D6E63","#FB8C00","#9E9D24"];
 
 // ── RESTRICCIONES DE HERBICIDAS POR CULTIVO Y MOMENTO ───────────
 // Códigos por momento [BL, BC, PS, PRE, POST]:
@@ -6196,7 +6196,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
               {tratamientosActivos.length === 0 && (
                 <div style={{padding:"25px 20px",textAlign:"center",background:"#F8F5EC",border:"1.5px dashed #B5AF9D",borderRadius:12}}>
                   <div style={{fontSize:14,opacity:0.7}}>Elegí un tratamiento, pintá lotes y armale su receta.</div>
-                  <div style={{fontSize:12.5,opacity:0.55,marginTop:4}}>Podés armar hasta 4 tratamientos distintos en la misma orden.</div>
+                  <div style={{fontSize:12.5,opacity:0.55,marginTop:4}}>Podés armar hasta 10 tratamientos distintos en la misma orden.</div>
                 </div>
               )}
             </div>
