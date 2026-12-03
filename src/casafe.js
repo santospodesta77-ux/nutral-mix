@@ -359,15 +359,17 @@ export function tiposDeActivo(p){
 }
 const n_ = s => Number(String(s).replace(",", "."));
 const terrestre = f => !/a[eé]re|avi[oó]n|mochila|manual|banda|surco|chorro|drench|inmersi|riego|goteo|tronco|plantines/i.test(f);
+// Frases de otros cultivos (hortícolas, frutales, industriales): sus volúmenes no sirven para extensivos
+const otroCultivo = f => /papa|cebolla|zanahoria|ajo|tomate|hort[ií]col|frutal|carozo|pepita|vid|vides|c[ií]trico|ca[nñ]a|tabaco|arroz|man[ií]\b|algod[oó]n|forestal|vivero|invernadero|c[eé]sped|parque|v[ií]as|industrial/i.test(f);
 // Números que el marbete da en sus frases de técnica
 export function numerosMarbete(p){
   const ap = p?.ap || {}, out = {};
-  (ap.caudal || []).filter(terrestre).forEach(f => {
+  (ap.caudal || []).filter(f => terrestre(f) && !otroCultivo(f)).forEach(f => {
     let m = f.match(/(\d{2,3})\s*(?:-|–|a|y)\s*(\d{2,3})\s*(?:l|lts|litros)\b/i);
     let r = m ? [n_(m[1]), n_(m[2])] : null;
     if(!r){ m = f.match(/(?:no (?:menor|inferior)(?:es)?|m[ií]nimo|superior|al menos)[^\d]{0,30}(\d{2,3})\s*(?:l|lts|litros)\b/i); if(m) r = [n_(m[1]), null]; }
     if(!r){ m = f.match(/(\d{2,3})\s*(?:l|lts|litros)\s*(?:\/\s*ha|de agua|de caldo)/i); if(m) r = [n_(m[1]), n_(m[1])]; }
-    if(r && r[0] >= 30 && r[0] <= 400 && (!out.caudal || r[0] > out.caudal[0])) out.caudal = r;
+    if(r && r[0] >= 30 && r[0] <= 400 && (!out.caudal || r[0] > out.caudal[0])) { out.caudal = r; out.caudalMinimo = /no (menor|inferior)|m[ií]nimo|al menos|superior/i.test(f); }
   });
   [...(ap.gota || []), ...(ap.caudal || [])].filter(terrestre).forEach(f => {
     let m = f.match(/(\d{2,3})\s*(?:-|–|a)?\s*(\d{2,3})?\s*gotas\s*(?:\/|por)\s*cm/i);
@@ -390,11 +392,12 @@ export function recomendarEquipo(ix, productos, asignados){
   const tipos = [...new Set(activos.flatMap(a => a.tipos))];
   const perf = tipos.map(t => PERFILES[t]).filter(Boolean);
   const notas = [];
-  // Caudal: el más exigente de los tipos, y nunca menos de lo que pide el marbete
+  // Caudal: buenas prácticas para extensivos según el tipo más exigente de la mezcla.
+  // Lo del marbete va como referencia; sólo sube el caudal un mínimo explícito razonable (hasta 150 L/ha).
   let caudal = [Math.max(...perf.map(p => p.caudal[0])), Math.max(...perf.map(p => p.caudal[1]))];
   activos.forEach(a => { const c = a.num.caudal; if(!c) return;
-    notas.push(`${nombreLindo(ix, [a.id])}: el marbete pide ${c[1] && c[1] !== c[0] ? `${c[0]}–${c[1]}` : `${c[1] ? "" : "mínimo "}${c[0]}`} L/ha.`);
-    if(c[0] > caudal[0]) caudal = [c[0], Math.max(caudal[1], c[1] || c[0])]; });
+    notas.push(`${nombreLindo(ix, [a.id])}: el marbete menciona ${c[1] && c[1] !== c[0] ? `${c[0]}–${c[1]}` : `${a.num.caudalMinimo ? "mínimo " : ""}${c[0]}`} L/ha.`);
+    if(a.num.caudalMinimo && c[0] <= 150 && c[0] > caudal[0]) caudal = [c[0], Math.max(caudal[1], c[0])]; });
   // Gota/pastilla: si hay hormonales manda la deriva; si hay contacto/fungicida manda la cobertura
   const finos = tipos.some(t => PERFILES[t]?.g === 1), gruesos = tipos.includes("hormonal");
   let base;
