@@ -4,7 +4,8 @@
 //   - alguien de la hoja "usuarios" de la planilla (clave | nombre | campos separados por coma o TODOS |
 //     activo | notas | tipo), con su clave propia:
 //       tipo vacío o "encargado": solo ve y carga rodeos y lluvias de sus campos;
-//       tipo "lectura": ve toda la app (o sus campos, en rodeos y lluvias) pero no puede guardar nada.
+//       tipo "lectura": ve toda la app (o sus campos, en rodeos y lluvias) pero no puede guardar nada;
+//       tipo "conector": sólo sirve para el conector de Claude (api/mcp.js); la app no lo deja entrar.
 // Devuelve {rol:"admin"} | {rol:"encargado"|"lectura", nombre, campos} | null (ya respondió 401).
 import { google } from "googleapis";
 
@@ -22,7 +23,8 @@ export async function leerUsuarios() {
       clave: String(f[0]).trim(), nombre: String(f[1] || "").trim(),
       campos: /^\s*(todos|\*)?\s*$/i.test(String(f[2] || "")) ? ["*"] : String(f[2]).split(",").map(c => c.trim().toUpperCase()).filter(Boolean),
       activo: !/^(no|n|0|false)$/i.test(String(f[3] || "").trim()),
-      rol: /lectura|ver/i.test(String(f[5] || "")) ? "lectura" : "encargado",
+      rol: /lectura|ver/i.test(String(f[5] || "")) ? "lectura" : /conector/i.test(String(f[5] || "")) ? "conector" : "encargado",
+      tipo: String(f[5] || "").trim().toLowerCase(),
     }));
     cache = { t: Date.now(), usuarios };
   } catch { cache = { t: Date.now(), usuarios: [] }; }   // sin hoja: no hay encargados
@@ -35,7 +37,7 @@ export async function acceso(req, res) {
   const admin = process.env.APP_CLAVE;
   if (admin && clave === admin) return { rol: "admin" };
   if (clave) {
-    const u = (await leerUsuarios()).find(x => x.activo && x.clave === clave);
+    const u = (await leerUsuarios()).find(x => x.activo && x.clave === clave && x.rol !== "conector");   // la clave del conector no abre la app
     if (u) return { rol: u.rol, nombre: u.nombre, campos: u.campos };
   }
   if (!admin) return { rol: "admin" };
