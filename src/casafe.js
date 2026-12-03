@@ -411,7 +411,7 @@ export function recomendarEquipo(ix, productos, asignados){
   return {
     tipos: tipos.map(t => PERFILES[t]?.nombre || t), caudal, gota: base.gota, pastilla: base.pastilla,
     presion: base.presion, impactos, viento, notas,
-    caudalSugerido: Math.round((caudal[0] + caudal[1]) / 2 / 10) * 10,
+    caudalSugerido: caudal[0], // el mínimo recomendado
   };
 }
 
