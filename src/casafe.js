@@ -328,8 +328,12 @@ export function recomendar(ix, {cultivo, barbecho, malezas, cultivosLotes, cat =
   return [...porPa.values()].map(e => {
     const p = ix.pa.get(e.paId) || {};
     const rot = (ix.rotPorPa.get(e.paId) || []).filter(r => r.tipo === "esperar / no sembrar" && r.dias && siguientes.includes(r.cv));
-    return {...e, cubre: [...e.cubre], n: p.n, h: p.h || [], gr: p.gr || [], mo: p.mo || [], rot};
-  }).sort((a, b) => b.cubre.length - a.cubre.length || a.rot.length - b.rot.length || String(a.n).localeCompare(String(b.n)));
+    // Malezas con resistencia reportada a TODOS los grupos del activo: figura en el marbete, pero no conviene contarla
+    const h = (p.h || []).filter(g => g !== "0");
+    const resiste = cat === "HER" ? [...e.cubre].filter(m => { const r = RESISTENCIAS_AR[normC(m)] || []; return h.length && h.every(g => r.includes(g)); }) : [];
+    return {...e, cubre: [...e.cubre].filter(m => !resiste.includes(m)), resiste, n: p.n, h: p.h || [], gr: p.gr || [], mo: p.mo || [], rot};
+  }).filter(e => e.cubre.length || !objetivos.length)
+    .sort((a, b) => b.cubre.length - a.cubre.length || a.rot.length - b.rot.length || String(a.n).localeCompare(String(b.n)));
 }
 export const sinMalezasReconocidas = (ix, malezas) => malezas.filter(m => !malezasCasafe(ix, m).length);
 
