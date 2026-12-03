@@ -3987,6 +3987,64 @@ function VistaMonitoreo({monit, lluv, cultivoDe, siembraDe, autor, cambiarAutor}
   );
 }
 
+// Botón "Actualizar datos": corre el pipeline (smix-datos-pipeline) sin esperar a la corrida programada,
+// espera que Vercel publique el datos.json nuevo y ofrece recargar. Ver api/yo.js.
+function BotonActualizarDatos({fechaDatos}){
+  const [fase, setFase] = useState(null);   // null | lanzando | corriendo | publicando | listo | sinCambios | error
+  const [msg, setMsg] = useState("");
+  const [url, setUrl] = useState("");
+  const [seg, setSeg] = useState(0);
+  const vivo = useRef(true), t0 = useRef(0);
+  useEffect(() => () => { vivo.current = false; }, []);
+  const esperar = ms => new Promise(ok => setTimeout(ok, ms));
+  const estado = async () => { const r = await fetch("/api/yo?pipeline=1", {cache:"no-store"}); const d = await r.json(); if(!r.ok) throw new Error(d.error || `Error ${r.status}`); return d.corrida; };
+  const seguir = async desde => {
+    setFase("corriendo");
+    let run = null;
+    for(let i = 0; i < 240 && vivo.current; i++){   // hasta 1 h
+      setSeg(Math.round((Date.now() - t0.current) / 1000));
+      try { run = await estado(); } catch(e) { setFase("error"); setMsg(e.message); return; }
+      if(run && new Date(run.inicio).getTime() >= desde - 90000){ setUrl(run.url); if(run.estado === "completed") break; }
+      await esperar(15000);
+    }
+    if(!vivo.current || !run) return;
+    if(run.resultado !== "success"){ setFase("error"); setMsg(`La corrida terminó con "${run.resultado}".`); return; }
+    // El pipeline sube el datos.json al repo de la app y Vercel lo publica en 1–2 minutos
+    setFase("publicando");
+    for(let i = 0; i < 20 && vivo.current; i++){
+      setSeg(Math.round((Date.now() - t0.current) / 1000));
+      try { const d = await (await fetch("/datos.json?t=" + Date.now(), {cache:"no-store"})).json(); if(d.generado && d.generado !== fechaDatos){ setFase("listo"); return; } } catch {}
+      await esperar(15000);
+    }
+    if(vivo.current) setFase("sinCambios");
+  };
+  // Si al abrir la app ya hay una corrida en marcha, la sigue
+  useEffect(() => { estado().then(r => { if(r && r.estado !== "completed"){ t0.current = new Date(r.inicio).getTime(); seguir(t0.current); } }).catch(() => {}); }, []);
+  const lanzar = async forzar => {
+    setFase("lanzando"); setMsg(""); setUrl(""); t0.current = Date.now();
+    try {
+      const r = await fetch("/api/yo", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({accion:"actualizar-datos", forzar})});
+      const d = await r.json();
+      if(!r.ok) throw new Error(d.error || `Error ${r.status}`);
+      seguir(d.yaCorria ? 0 : t0.current);
+    } catch(e) { setFase("error"); setMsg(e.message); }
+  };
+  const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  const btn = {fontSize:10.5,padding:"2px 8px",borderRadius:10,border:"1px solid #B5AF9D",background:"#fff",cursor:"pointer",fontFamily:"inherit",color:TINTA};
+  const ocupado = ["lanzando","corriendo","publicando"].includes(fase);
+  return (
+    <span style={{display:"inline-flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
+      {!ocupado && fase !== "listo" && <button onClick={e => lanzar(e.altKey || e.shiftKey)} style={btn} title="Leer ya las planillas (Shift+clic: reprocesar todas aunque no hayan cambiado)">↻ Actualizar datos</button>}
+      {fase === "lanzando" && <span>⏳ Pidiendo la actualización…</span>}
+      {fase === "corriendo" && <span>⏳ Leyendo las planillas… {mmss(seg)} {url && <a href={url} target="_blank" rel="noreferrer" style={{color:"inherit"}}>ver</a>}</span>}
+      {fase === "publicando" && <span>⏳ Publicando los datos nuevos… {mmss(seg)}</span>}
+      {fase === "listo" && <button onClick={() => window.location.reload()} style={{...btn,background:"#2E7D32",color:"#fff",border:"none",fontWeight:700}}>✓ Datos nuevos listos — recargar</button>}
+      {fase === "sinCambios" && <span style={{color:"#2E7D32"}}>✓ Las planillas no tenían cambios: ya estaba al día.</span>}
+      {fase === "error" && <span style={{color:"#C0392B"}}>⚠️ {msg} {url && <a href={url} target="_blank" rel="noreferrer" style={{color:"inherit"}}>ver la corrida</a>}</span>}
+    </span>
+  );
+}
+
 function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
   // ── DATOS DINÁMICOS: cargados desde /datos.json (pipeline automático) ──
   const [datosOK, setDatosOK] = useState(null); // null=cargando, true=cargado, false=falló
@@ -4974,6 +5032,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
             <div style={{fontSize:10.5,opacity:0.55,marginTop:4,display:"flex",alignItems:"center",gap:6}}>
               {datosOK === null && <><span>⏳</span> Cargando datos…</>}
               {datosOK === true && fechaDatos && <><span style={{color:"#43A047"}}>●</span> Datos actualizados: {new Date(fechaDatos).toLocaleString("es-AR",{timeZone:"America/Argentina/Buenos_Aires",dateStyle:"short",timeStyle:"short"})}</>}
+              {datosOK !== null && !lector && !previa && <BotonActualizarDatos fechaDatos={fechaDatos}/>}
               {datosOK === false && <><span style={{color:"#C0392B"}}>●</span> Sin conexión a datos actualizados (modo offline)</>}
             </div>
             <h1 style={{margin:"2px 0 4px",fontSize:26,fontWeight:700}}>Gestión integral de campos</h1>
