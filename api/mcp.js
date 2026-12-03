@@ -16,8 +16,7 @@ import casafeApi from "./casafe.js";
 import compartidoApi from "./compartido.js";
 import { leerUsuarios } from "./_acceso.js";
 import * as CF from "../src/casafe.js";
-import { createRequire } from "module";
-const CAMPOS = createRequire(import.meta.url)("./_campos.json");   // lo genera scripts/exportar-campos.mjs en cada build
+import CAMPOS from "./_campos.js";   // lo genera scripts/exportar-campos.mjs en cada build
 
 const VERSIONES = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const NIVELES = { ok: "🟢 sin problemas", atencion: "🟡 atención", urgente: "🔴 urgente" };
