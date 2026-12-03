@@ -4346,6 +4346,29 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
     return CF.validarTratamiento(casafe.ix, t, {asignados: precios.activos || {}, catProducto: catDe, cultivosLotes,
       historialHrac: CF.historialHrac(casafe.ix, hist, precios.activos || {}), campanasPrevias: CF.campanasAnteriores(ordFecha)});
   };
+  // Equipo sugerido (caudal, pastilla, gota, presión) y monitoreo de los lotes pintados
+  const equipoTrat = t => casafe.ix && t ? CF.recomendarEquipo(casafe.ix, (t.productos || []).filter(p => p.n && p.d > 0), precios.activos || {}) : null;
+  const tanqueGuardado = () => { try { return Number(localStorage.getItem("smix_tanque")) || 3000; } catch { return 3000; } };
+  const monitoreoDeTrat = idx => {
+    const out = {malezas:[], plagas:[], enfermedades:[]}, lotes = [];
+    unidadesDeTrat(idx).forEach(u => { if(!lotes.some(l => l.campo === u.campo.id && l.lote === u.loteId)) lotes.push({campo:u.campo.id, lote:u.loteId, nombre:`${u.campo.nombre} ${u.loteId}`}); });
+    const fechas = [];
+    lotes.forEach(l => {
+      const ms = (monit?.lista || []).filter(m => m.campo === l.campo && refApuntaALote(m.lote, l.lote)).sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)));
+      Object.keys(out).forEach(k => { const u = ms.find(m => m[k]); if(u){ out[k].push(...CF.malezasDeMonitoreo(u[k])); fechas.push(u.fecha); } });
+    });
+    Object.keys(out).forEach(k => { out[k] = [...new Set(out[k])]; });
+    return {...out, lotes, ultima: fechas.sort().pop() || null};
+  };
+  const informeTrat = t => {
+    if(!casafe.ix) return null;
+    const lotes = unidadesDeTrat(t.idx).map(u => ({campo:u.campo.id, lote:u.loteId}));
+    const hist = (aplicacionesConDosis || []).filter(a => lotes.some(l => a.campo === l.campo && refApuntaALote(a.lote, l.lote)));
+    const mon = monitoreoDeTrat(t.idx);
+    const inf = CF.informeAplicacion(casafe.ix, t, {asignados: precios.activos || {}, monitoreo: mon,
+      historialHrac: CF.historialHrac(casafe.ix, hist, precios.activos || {}), campanasPrevias: CF.campanasAnteriores(ordFecha)});
+    return inf && {...inf, mon};
+  };
   const cantTrat = (t, p) => unidadesDeTrat(t.idx).reduce((s, u) => s + dosisLote(u.key, p) * u.ha, 0);
   const marcarVariable = (key, on) => setVariables(v => { const n = {...v}; if(on) n[key] = n[key] || {d:{}}; else delete n[key]; return n; });
   const dosisVariable = (key, prod, val) => setVariables(v => ({...v, [key]: {...(v[key]||{}), d: {...(v[key]?.d||{}), [prod]: val}}}));
@@ -4592,6 +4615,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
   };
   const updateEtiquetaTrat = (tratIdx, etq) => setTratamientos(ts => ts.map((t,i) => i===tratIdx ? {...t, etiqueta: etq} : t));
   const updateCultivoTrat = (tratIdx, cv) => setTratamientos(ts => ts.map((t,i) => i===tratIdx ? {...t, cultivo: cv} : t));
+  const updateDatoTrat = (tratIdx, campo, v) => setTratamientos(ts => ts.map((t,i) => i===tratIdx ? {...t, [campo]: v} : t));
   const aplicarRecetaAlTrat = (tratIdx, receta) => {
     const filas = Array(10).fill(null).map(() => ({n:"", d:0}));
     receta.productos.forEach((rp, i) => {
@@ -5430,6 +5454,23 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                       </select>
                     </div>
                     {(() => {
+                      const eq = equipoTrat(tratActual);
+                      if(!eq) return null;
+                      const num = {...inputB, width:68, padding:"4px 6px", fontSize:12.5, fontWeight:600, textAlign:"right"};
+                      return (
+                        <div style={{marginBottom:10,paddingLeft:30}}>
+                          <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap",fontSize:11.5}}>
+                            <span style={{opacity:0.55}}>Caudal</span>
+                            <input type="number" min="0" value={tratActual.caudal || ""} placeholder={String(eq.caudalSugerido)} onChange={e=>updateDatoTrat(brocha, "caudal", Number(e.target.value) || 0)} style={num}/>
+                            <span style={{opacity:0.55}}>L/ha · Tanque</span>
+                            <input type="number" min="0" value={tratActual.tanque || ""} placeholder={String(tanqueGuardado())} onChange={e=>{ const v = Number(e.target.value) || 0; updateDatoTrat(brocha, "tanque", v); if(v) { try { localStorage.setItem("smix_tanque", String(v)); } catch {} } }} style={num}/>
+                            <span style={{opacity:0.55}}>L</span>
+                          </div>
+                          <div style={{fontSize:11,opacity:0.65,marginTop:3}}>Sugerido: {eq.caudal[0] === eq.caudal[1] ? eq.caudal[0] : `${eq.caudal[0]}–${eq.caudal[1]}`} L/ha · {eq.pastilla} · gota {eq.gota.split(" (")[0]} · {eq.presion[0]}–{eq.presion[1]} bar</div>
+                        </div>
+                      );
+                    })()}
+                    {(() => {
                       const conf = conflictosCultivo(brocha);
                       if (!conf.length) return null;
                       return (
@@ -5825,7 +5866,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
               </div>
 
               {/* ─── RECIBOS GENERADOS ─── */}
-              {tratamientosActivos.length > 0 && (
+              {tratamientosActivos.length > 0 && (<>
                 <div className="orden-completa-print" style={{display:"flex",flexDirection:"column",gap:14,marginTop:6}}>
                   <div className="print-only" style={{padding:"10px 0",borderBottom:`2px solid ${TINTA}`,marginBottom:8}}>
                     <div style={{fontSize:20,fontWeight:700}}>Orden de labor · {fmtFecha(ordFecha,{day:"2-digit",month:"2-digit",year:"numeric"})}</div>
@@ -6003,15 +6044,43 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                               </tr>
                             </tfoot>
                           </table>
-                          {casafe.ix && t.filasActivas.some(p => CF.paDe(p.n, precios.activos || {}).length) && (() => {
+                          {casafe.ix && (() => {
+                            const eq = equipoTrat(t);
+                            if(!eq) return null;
                             const orden = CF.ordenDeCarga(casafe.ix, t.filasActivas, precios.activos || {});
                             const inc = CF.incompatibilidades(casafe.ix, t.filasActivas, precios.activos || {});
+                            const caudal = t.caudal || eq.caudalSugerido, tanque = t.tanque || tanqueGuardado();
+                            const haTanque = tanque / caudal, nTanques = Math.ceil(haC / haTanque - 1e-9);
+                            const tit = {fontWeight:700,fontSize:10.5,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:3};
+                            const celda = {padding:"3px 8px",borderBottom:"1px solid #E5E0D0"};
                             return (
                               <div style={{padding:"8px 10px",borderTop:`1px solid ${TINTA}`,background:"#F8F5EC",fontSize:11.5,lineHeight:1.5}}>
-                                <div style={{fontWeight:700,fontSize:10.5,textTransform:"uppercase",letterSpacing:"0.06em",marginBottom:2}}>Orden de carga del caldo</div>
-                                <div>{orden.map((p, k) => <span key={k}>{k > 0 && " → "}<b>{k+1}.</b> {p.n}{p.f ? <span style={{opacity:0.6}}> ({p.f})</span> : null}</span>)}</div>
+                                <div style={tit}>Equipo de aplicación</div>
+                                <div style={{display:"flex",flexWrap:"wrap",gap:"2px 14px"}}>
+                                  <span>Caudal <b>{caudal} L/ha</b></span>
+                                  <span>Pastilla <b>{eq.pastilla}</b></span>
+                                  <span>Gota <b>{eq.gota}</b></span>
+                                  <span>Presión <b>{eq.presion[0]}–{eq.presion[1]} bar</b></span>
+                                  <span>Mínimo <b>{eq.impactos} impactos/cm²</b></span>
+                                  <span>Viento <b>5 a {eq.viento} km/h</b></span>
+                                </div>
+                                {eq.notas.length > 0 && <div style={{fontSize:10.5,opacity:0.7,marginTop:2}}>{eq.notas.join(" ")}</div>}
+                                <div style={{...tit,marginTop:8}}>Orden de mezcla · tanque de {fmtMiles(tanque)} L = {fmtNum3(Math.round(haTanque * 10) / 10)} ha por tanque · {nTanques} tanque{nTanques === 1 ? "" : "s"} para {fmt(haC)} ha</div>
+                                <table style={{width:"100%",borderCollapse:"collapse",fontSize:11.5,background:"#fff"}}>
+                                  <thead><tr style={{background:"#EEE9DC"}}>
+                                    <th style={{...celda,textAlign:"left",width:28}}>#</th><th style={{...celda,textAlign:"left"}}>Producto</th><th style={{...celda,textAlign:"left",width:50}}>Form.</th><th style={{...celda,textAlign:"right",width:120}}>Por tanque</th>
+                                  </tr></thead>
+                                  <tbody>
+                                    <tr><td style={celda}>0</td><td style={celda} colSpan={3}>Agua hasta ½–¾ del tanque ({fmtMiles(Math.round(tanque * 0.6))} L aprox.) con el agitador prendido</td></tr>
+                                    {orden.map((p, k) => (
+                                      <tr key={k}><td style={celda}><b>{k + 1}</b></td><td style={celda}>{p.n}</td><td style={{...celda,opacity:0.7}}>{p.f || ""}</td>
+                                        <td style={{...celda,textAlign:"right",fontWeight:700}}>{fmtCant(p.d * haTanque)} {p.u}</td></tr>
+                                    ))}
+                                    <tr><td style={celda}>{orden.length + 1}</td><td style={celda} colSpan={3}>Completar con agua hasta {fmtMiles(tanque)} L, siempre agitando. Esperar que cada producto se disuelva antes del siguiente.</td></tr>
+                                  </tbody>
+                                </table>
                                 {inc.length > 0 && <div style={{marginTop:4,color:"#8A6200"}}>{inc.map((x, k) => <div key={k}>⚠️ {x}</div>)}</div>}
-                                <div style={{fontSize:10,opacity:0.6,marginTop:2}}>Agua ½–¾ del tanque con agitación. Si el marbete indica otro orden, manda el marbete.</div>
+                                <div style={{fontSize:10,opacity:0.6,marginTop:2}}>Si el marbete indica otro orden, manda el marbete.</div>
                               </div>
                             );
                           })()}
@@ -6047,7 +6116,8 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                     </table>
                   </div>
                 </div>
-              )}
+                {casafe.ix && tratamientosActivos.map(t => { const inf = informeTrat(t); return inf ? <InformeAplicacion key={t.idx} t={t} inf={inf} eq={equipoTrat(t)} hrac={casafe.ix.hrac}/> : null; })}
+              </>)}
 
               {tratamientosActivos.length === 0 && (
                 <div style={{padding:"25px 20px",textAlign:"center",background:"#F8F5EC",border:"1.5px dashed #B5AF9D",borderRadius:12}}>
@@ -6100,6 +6170,71 @@ const ESTILO_AVISO = {
 };
 
 // Ventana del lote: grupos HRAC usados por campaña + herbicidas sugeridos para las malezas del monitoreo
+// Informe para el ingeniero (se ve en pantalla, no va en el PDF ni en Drive)
+function InformeAplicacion({t, inf, eq, hrac}){
+  const [abierto, setAbierto] = useState(true);
+  const color = p => p == null ? "#8A8370" : p >= 75 ? "#2E7D32" : p >= 45 ? "#B7791F" : "#C0392B";
+  const ESTADO = {doble:["✅","2 o más modos de acción"], simple:["🟡","1 solo modo de acción"], sin:["🔴","no la controla"], "?":["❔","no la encuentro en CASAFE"]};
+  const sub = {fontSize:12,fontWeight:700,margin:"10px 0 4px"};
+  const TIT_CAT = {HER:"Malezas", INS:"Plagas", FUN:"Enfermedades"};
+  return (
+    <div className="no-print" style={{background:"#F2F7EE",border:"1.5px solid #9BBF8A",borderRadius:10,padding:"12px 16px"}}>
+      <div onClick={()=>setAbierto(a=>!a)} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,cursor:"pointer",flexWrap:"wrap"}}>
+        <div>
+          <div style={{fontSize:11,letterSpacing:"0.15em",textTransform:"uppercase",opacity:0.6}}>📊 Informe de la aplicación · no se descarga</div>
+          <div style={{fontSize:14,fontWeight:700}}>Tratamiento {t.idx + 1}{t.etiqueta ? ` · ${t.etiqueta}` : ""}{t.cultivo ? ` · ${t.cultivo}` : ""}</div>
+        </div>
+        <div style={{textAlign:"right"}}>
+          <div style={{fontSize:22,fontWeight:800,color:color(inf.puntaje)}}>{inf.puntaje == null ? "—" : `${inf.puntaje}%`}</div>
+          <div style={{fontSize:10.5,opacity:0.65}}>{inf.puntaje == null ? "sin monitoreo para evaluar" : "eficiencia estimada"} {abierto ? "▲" : "▼"}</div>
+        </div>
+      </div>
+      {abierto && <div style={{fontSize:12,lineHeight:1.5}}>
+        <div style={sub}>Modos de acción del caldo</div>
+        <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
+          {inf.activos.map((a, k) => <span key={k} style={{background:"#fff",border:"1px solid #D8D2C0",borderRadius:6,padding:"2px 7px"}}>
+            <b>{a.n}</b> <span style={{opacity:0.7}}>{a.h.length ? `HRAC ${a.h.join("+")}` : a.gr.join(" + ")} · {a.tiposN.join(", ")}</span></span>)}
+        </div>
+        {inf.grupos.length > 0 && <div style={{marginTop:3,opacity:0.75}}>{inf.grupos.length} grupo{inf.grupos.length === 1 ? "" : "s"} HRAC: {inf.grupos.map(g => `${g} ${(hrac[g] || "").split(" (")[0]}`).join(" · ")}</div>}
+        {inf.repetidos.length > 0 && <div style={{color:"#C0392B"}}>🔁 Grupo{inf.repetidos.length > 1 ? "s" : ""} {inf.repetidos.join(", ")} ya usado{inf.repetidos.length > 1 ? "s" : ""} en las dos campañas anteriores en estos lotes: presión de selección alta.</div>}
+
+        <div style={sub}>Qué controla en lo que vio el monitoreo{inf.mon.ultima ? ` (último: ${fechaCorta(inf.mon.ultima)})` : ""}</div>
+        {inf.objetivos.length === 0 ? <div style={{opacity:0.65}}>Los lotes pintados no tienen malezas, plagas ni enfermedades anotadas en el monitoreo. Cargá un monitoreo para evaluar la eficiencia.</div> : (
+          <table style={{width:"100%",borderCollapse:"collapse",background:"#fff",fontSize:11.5}}>
+            <thead><tr style={{background:"#E3EEDB"}}><th style={{textAlign:"left",padding:"4px 8px"}}>Objetivo</th><th style={{textAlign:"left",padding:"4px 8px"}}>La controlan</th><th style={{textAlign:"left",padding:"4px 8px"}}>Estado</th></tr></thead>
+            <tbody>{inf.objetivos.map((o, k) => (
+              <tr key={k} style={{borderTop:"1px solid #E5E0D0",verticalAlign:"top"}}>
+                <td style={{padding:"4px 8px"}}><b>{o.m}</b> <span style={{opacity:0.55}}>{TIT_CAT[o.cat]}</span>{o.res.length > 0 && <div style={{fontSize:10.5,color:"#8A6200"}}>resistencia reportada: HRAC {o.res.join(", ")}</div>}</td>
+                <td style={{padding:"4px 8px"}}>{o.efectivos.map(e => `${e.n} (${e.g.join("+")})`).join(" · ") || "—"}
+                  {o.resistidos.length > 0 && <div style={{fontSize:10.5,color:"#C0392B"}}>resiste: {o.resistidos.map(e => `${e.n} (${e.g.join("+")})`).join(" · ")}</div>}</td>
+                <td style={{padding:"4px 8px",whiteSpace:"nowrap"}}>{ESTADO[o.estado][0]} {ESTADO[o.estado][1]}</td>
+              </tr>))}</tbody>
+          </table>
+        )}
+
+        <div style={sub}>Residualidad</div>
+        {inf.residuales.length === 0 ? <div style={{opacity:0.75}}>Ningún activo residual: controla lo que está nacido, no frena nuevos nacimientos.</div>
+          : inf.residuales.map((r, k) => <div key={k}>🛡️ <b>{r.n}</b> (HRAC {r.h.join("+")}) deja residual en el suelo.{r.incorp.length ? <span style={{opacity:0.75}}> {r.incorp.join(" ")}</span> : null}</div>)}
+        {inf.residuales.length > 0 && <div style={{marginTop:2}}>💧 <b>Incorporación:</b> necesita una lluvia de 10–20 mm en los días siguientes para activarse; con mucho rastrojo o suelo seco el residual rinde menos.</div>}
+
+        <div style={sub}>Condiciones para aplicar</div>
+        <ul style={{margin:"0 0 0 18px",padding:0}}>
+          {eq && <li>Viento entre 5 y {eq.viento} km/h; no aplicar con calma total (posible inversión térmica, sobre todo de madrugada y al atardecer).</li>}
+          <li>Temperatura menor a 28–30 °C y humedad relativa mayor a 60 % (Delta T entre 2 y 8).</li>
+          {inf.activos.some(a => a.tipos.some(x => ["sistemico","graminicida","hormonal"].includes(x))) && <li>Malezas chicas y en activo crecimiento, sin estrés por sequía ni heladas recientes: los sistémicos necesitan que la planta transloque.</li>}
+          {inf.activos.some(a => a.tipos.includes("contacto")) && <li>Los de contacto necesitan cobertura completa de la maleza: respetar caudal e impactos/cm².</li>}
+          {eq && <li>Caudal {eq.caudal[0] === eq.caudal[1] ? eq.caudal[0] : `${eq.caudal[0]}–${eq.caudal[1]}`} L/ha, {eq.pastilla}, gota {eq.gota}, mínimo {eq.impactos} impactos/cm² (controlar con tarjetas hidrosensibles).</li>}
+          {inf.lluvia.map((x, k) => <li key={`l${k}`}><b>{x.n}:</b> {x.f}</li>)}
+          {inf.condiciones.map((x, k) => <li key={`c${k}`} style={{opacity:0.8}}><b>{x.n}:</b> {x.f}</li>)}
+        </ul>
+
+        {inf.adv.length > 0 && <><div style={sub}>A tener en cuenta</div>{inf.adv.map((x, k) => <div key={k} style={{color:"#8A6200"}}>⚠️ {x}</div>)}</>}
+        <div style={{fontSize:10.5,opacity:0.55,marginTop:8}}>Eficiencia estimada: por cada objetivo del monitoreo, 100 % si lo controlan 2 o más modos de acción sin resistencia reportada, 50 % si lo controla uno solo, 0 % si nada lo controla. Datos de CASAFE y criterios generales de buenas prácticas: orientativo, manda el marbete.</div>
+      </div>}
+    </div>
+  );
+}
+
 function SeccionCasafeLote({ix, err, campo, lote, monit, cultivosLote, aplicaciones, asignados, catalogo}){
   const monLote = (monit?.lista || []).filter(m => m.campo === campo.id && String(m.lote) === String(lote.id));
   const TIPOS = {HER:{campo:"malezas", titulo:"Malezas", item:"maleza"}, INS:{campo:"plagas", titulo:"Plagas", item:"plaga"}, FUN:{campo:"enfermedades", titulo:"Enfermedades", item:"enfermedad"}};
