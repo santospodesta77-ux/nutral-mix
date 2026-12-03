@@ -5466,7 +5466,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                             <input type="number" min="0" value={tratActual.tanque || ""} placeholder={String(tanqueGuardado())} onChange={e=>{ const v = Number(e.target.value) || 0; updateDatoTrat(brocha, "tanque", v); if(v) { try { localStorage.setItem("smix_tanque", String(v)); } catch {} } }} style={num}/>
                             <span style={{opacity:0.55}}>L</span>
                           </div>
-                          <div style={{fontSize:11,opacity:0.65,marginTop:3}}>Sugerido: {eq.caudal[0] === eq.caudal[1] ? eq.caudal[0] : `${eq.caudal[0]}–${eq.caudal[1]}`} L/ha · {eq.pastilla} · gota {eq.gota.split(" (")[0]} · {eq.presion[0]}–{eq.presion[1]} bar</div>
+                          <div style={{fontSize:11,opacity:0.65,marginTop:3}}>Sugerido: {eq.caudal[0]} L/ha (rango {eq.caudal[0] === eq.caudal[1] ? eq.caudal[0] : `${eq.caudal[0]}–${eq.caudal[1]}`}) · {eq.pastilla} · gota {eq.gota.split(" (")[0]} · {eq.presion[0]}–{eq.presion[1]} bar</div>
                         </div>
                       );
                     })()}
