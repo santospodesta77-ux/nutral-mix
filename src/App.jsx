@@ -751,6 +751,14 @@ const DOSIS_CM = {
 
 const normR = (s) => (s||"").toUpperCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim();
 
+// Aptitud de un activo (nombre CASAFE o comercial) para un cultivo y momento según la matriz: "1" | "0" | "A" | null
+const aptitudMatriz = (nombre, cultivo, mom) => {
+  const regla = RESTRICCIONES.find(r => r.re.test(normR(nombre)));
+  const cod = regla?.m?.[normR(cultivo).split(/[- ]/)[0]];
+  if(!cod || !mom) return null;
+  return cod[MOMENTOS_R.indexOf(mom)] || null;
+};
+
 // Evalúa un producto de un tratamiento. Devuelve lista de {nivel:"bloquea"|"aviso"|"info", texto}
 const evaluarProducto = (nombre, dosis, unidad, cultivo, tipoTrat) => {
   const n = normR(nombre), cv = normR(cultivo);
@@ -5716,7 +5724,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                         updateFila(brocha, fi, "n", prod.n, prod);
                       };
                       return <RecomendadorOrden key={`${brocha}|${lotes.map(l => l.campo + l.lote).join(",")}|${mon.ultima}`} ix={casafe.ix} err={casafe.err} mon={mon}
-                        cultivo={tratActual.cultivo || ""} barbecho={CF.esBarbecho(tratActual.etiqueta) || !tratActual.cultivo} cultivosLotes={cultivosLotes} hist={hist}
+                        cultivo={tratActual.cultivo || ""} barbecho={CF.esBarbecho(tratActual.etiqueta) || !tratActual.cultivo} momento={MOMENTO_DE_TIPO[tratActual.etiqueta] || ""} cultivosLotes={cultivosLotes} hist={hist}
                         asignados={precios.activos || {}} catalogo={TODOS_PRODUCTOS} enReceta={tratActual.productos.filter(x => x.n).map(x => x.n)} onAgregar={agregar}/>;
                     })()}
                   </div>
@@ -6345,7 +6353,7 @@ function HistorialHracLote({ix, err, campo, lote, aplicaciones, asignados}){
 }
 
 // Orden: qué aplicar según lo que vio el monitoreo de los lotes pintados (Guía CASAFE)
-function RecomendadorOrden({ix, err, mon, cultivo, barbecho, cultivosLotes, hist, asignados, catalogo, enReceta, onAgregar}){
+function RecomendadorOrden({ix, err, mon, cultivo, barbecho, momento, cultivosLotes, hist, asignados, catalogo, enReceta, onAgregar}){
   const TIPOS = {HER:{campo:"malezas", titulo:"Malezas", item:"maleza"}, INS:{campo:"plagas", titulo:"Plagas", item:"plaga"}, FUN:{campo:"enfermedades", titulo:"Enfermedades", item:"enfermedad"}};
   const [porCat, setPorCat] = useState(() => ({HER: mon.malezas || [], INS: mon.plagas || [], FUN: mon.enfermedades || []}));
   const [cat, setCat] = useState(() => (mon.malezas || []).length ? "HER" : (mon.plagas || []).length ? "INS" : (mon.enfermedades || []).length ? "FUN" : "HER");
@@ -6353,12 +6361,16 @@ function RecomendadorOrden({ix, err, mon, cultivo, barbecho, cultivosLotes, hist
   const [verTodos, setVerTodos] = useState(false);
   const [abierto, setAbierto] = useState(null);
   const [plegado, setPlegado] = useState(false);
+  const [abiertoDesc, setAbiertoDesc] = useState(false);
   if(err) return <div style={{marginTop:10,fontSize:12,color:"#8A6200"}}>🌿 CASAFE: {err}</div>;
   if(!ix) return <div style={{marginTop:10,fontSize:12,opacity:0.6}}>🌿 Cargando base CASAFE…</div>;
   const T = TIPOS[cat], objetivos = porCat[cat];
   const setObjetivos = f => setPorCat(x => ({...x, [cat]: f(x[cat])}));
   const barb = cat === "HER" && barbecho;
-  const recs = objetivos.length && (cultivo || barb) ? CF.recomendar(ix, {cultivo, barbecho: barb, malezas: objetivos, cultivosLotes, cat}) : [];
+  const gruposReceta = CF.gruposHrac(ix, enReceta.flatMap(n => CF.paDe(n, asignados)));
+  const recs = objetivos.length && (cultivo || barb) ? CF.recomendar(ix, {cultivo, barbecho: barb, momento, malezas: objetivos, cultivosLotes, cat, aptitud: aptitudMatriz, gruposReceta}) : [];
+  const descartados = recs.descartados || [];
+  const [verDescartados, setVerDescartados] = [abiertoDesc, setAbiertoDesc];
   const noReconocidas = CF.sinMalezasReconocidas(ix, objetivos);
   const enCatalogo = paId => catalogo.filter(p => CF.paDe(p.n, asignados).includes(paId));
   const usadoReciente = h => h.some(g => (hist[g] || []).length >= 2);
@@ -6374,7 +6386,7 @@ function RecomendadorOrden({ix, err, mon, cultivo, barbecho, cultivosLotes, hist
       {!plegado && <>
         <div style={{fontSize:11,opacity:0.65,margin:"3px 0 6px"}}>
           {mon.lotes.length ? <>Monitoreo de {mon.lotes.map(l => l.nombre).join(", ")}{mon.ultima ? ` (último: ${fechaCorta(mon.ultima)})` : " — sin monitoreos cargados"}</> : "Pintá los lotes del tratamiento para traer lo que vio el monitoreo."}
-          {" · "}{barb ? "Barbecho" : cultivo || "elegí el cultivo del tratamiento"}
+          {" · "}{barb ? `${({BL:"Barbecho largo",BC:"Barbecho corto",PS:"Presiembra",PRE:"Preemergencia"})[momento] || "Barbecho"}${cultivo ? ` de ${cultivo}` : ""}` : cultivo || "elegí el cultivo del tratamiento"}
         </div>
         <div style={{display:"flex",gap:5,marginBottom:8}}>
           {Object.entries(TIPOS).map(([c, x]) => <button key={c} onClick={()=>{ setCat(c); setAbierto(null); setVerTodos(false); }} style={{...chip(cat===c),fontWeight:700}}>{x.titulo}{porCat[c].length ? ` (${porCat[c].length})` : ""}</button>)}
@@ -6388,20 +6400,24 @@ function RecomendadorOrden({ix, err, mon, cultivo, barbecho, cultivosLotes, hist
         {noReconocidas.length > 0 && <div style={{fontSize:11,color:"#8A6200",marginBottom:6}}>No encuentro en CASAFE: {noReconocidas.join(", ")}.</div>}
         {!objetivos.length ? <div style={{fontSize:11.5,opacity:0.65}}>Sin {T.titulo.toLowerCase()} anotadas en el monitoreo de estos lotes: agregalas arriba para ver qué las controla.</div>
         : !cultivo && !barb ? <div style={{fontSize:11.5,opacity:0.65}}>Elegí el cultivo del tratamiento (o un tipo de barbecho) para ver los activos registrados.</div>
-        : recs.length === 0 ? <div style={{fontSize:12,opacity:0.65}}>Sin activos registrados para esa combinación.</div> : (
+        : recs.length === 0 ? <div style={{fontSize:12,opacity:0.65}}>Sin activos registrados para esa combinación.{descartados.length ? ` (${descartados.length} descartados por momento o intervalo a siembra: ${descartados.map(d => CF.nombreLindo(ix, [d.paId])).join(", ")}.)` : ""}</div> : (
           <div style={{display:"flex",flexDirection:"column",gap:5}}>
             {lista.map(r => { const enCat = enCatalogo(r.paId); const repe = cat === "HER" && usadoReciente(r.h); const ab = abierto === r.paId; const ya = yaEnReceta(r.paId);
-              const dosis = (r.recs.find(x => barb ? x.cv === "BARBECHO" : CF.cultivosCasafe(cultivo).includes(x.cv)) || r.recs[0])?.dosis;
+              const dosis = r.dosis;
+              const mismoGrupo = cat === "HER" && !ya && r.repiteReceta;
               return (
-              <div key={r.paId} style={{background:"#fff",border:`1px solid ${r.rot.length?"#E8A9A2":ya?"#9BBF8A":"#D8D2C0"}`,borderRadius:7,padding:"7px 10px",fontSize:12}}>
+              <div key={r.paId} style={{background:"#fff",border:`1px solid ${r.rot.length?"#E8A9A2":ya?"#9BBF8A":"#D8D2C0"}`,borderRadius:7,padding:"7px 10px",fontSize:12,opacity:mismoGrupo?0.6:1}}>
                 <div onClick={()=>setAbierto(ab ? null : r.paId)} style={{cursor:"pointer",display:"flex",justifyContent:"space-between",gap:8,flexWrap:"wrap"}}>
                   <span><b>{CF.nombreLindo(ix, [r.paId])}</b> <span style={{fontSize:10.5,background:repe?"#FBE3E0":"#EEE9DC",borderRadius:5,padding:"1px 5px",marginLeft:4}}>{cat === "HER" ? `HRAC ${r.h.join("+") || "—"}` : (r.gr.map(g => `${cat === "FUN" ? "FRAC" : "IRAC"} ${String(g).replace(/^\s*(IRAC|FRAC)\s*/i, "")}`).join(" + ") || "grupo —")}{repe?" · ya usado en estos lotes":""}</span>{ya && <span style={{fontSize:10.5,color:"#2E7D32",marginLeft:6}}>✓ en la receta</span>}</span>
-                  <span style={{fontSize:11,opacity:0.75}}>controla {r.cubre.length}/{objetivos.length - noReconocidas.length}{dosis ? ` · ${dosis}` : ""}</span>
+                  <span style={{fontSize:11,opacity:0.75}}>controla {r.cubre.length}/{objetivos.length - noReconocidas.length}</span>
                 </div>
-                <div style={{fontSize:11,opacity:0.75}}>{r.cubre.join(" · ")}</div>
-                {r.resiste?.length > 0 && <div style={{fontSize:11,color:"#8A6200"}}>⚠️ Figura en el marbete pero hay resistencia reportada: {r.resiste.join(", ")}</div>}
+                <div style={{fontSize:11,opacity:0.75}}>{r.dosisObj?.length ? r.dosisObj.map(x => `${x.m}: ${x.d}`).join(" · ") : `${r.cubre.join(" · ")}${dosis ? ` · ${String(dosis).split("\n")[0].slice(0, 80)}` : ""}`}</div>
+                {mismoGrupo && <div style={{fontSize:11,color:"#8A6200"}}>↺ Mismo grupo HRAC {r.h.join("+")} que lo que ya tenés en la receta: no suma otro modo de acción.</div>}
+                {r.alternativas?.length > 0 && <div style={{fontSize:11,opacity:0.7}}>Mismo grupo y mismos objetivos (elegí uno): {r.alternativas.map(a => CF.nombreLindo(ix, [a.paId])).join(", ")}</div>}
+                {(r.avisos || []).map((a, i) => <div key={i} style={{fontSize:11,color:"#8A6200"}}>⚠️ {a}</div>)}
+                {r.resiste?.length > 0 && <div style={{fontSize:11,color:"#8A6200"}}>⚠️ No cuenta para: {r.resiste.map(m => `${m} (${CF.NOTA_RESISTENCIA(m)})`).join(", ")}</div>}
                 {r.rot.map((x, i) => <div key={i} style={{fontSize:11,color:"#C0392B"}}>🔴 No sembrar {x.cv} hasta {x.dias >= 60 ? `${Math.round(x.dias/30)} meses` : `${x.dias} días`}: hay {x.cv} en la rotación de estos lotes.</div>)}
-                {enCat.length > 0 && !ya && <div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:4}}>
+                {enCat.length > 0 && !ya && !mismoGrupo && <div style={{display:"flex",gap:5,flexWrap:"wrap",marginTop:4}}>
                   {enCat.slice(0, 3).map(p => <button key={p.n} onClick={()=>onAgregar(p)} style={{fontSize:11,padding:"3px 8px",borderRadius:6,border:"1px solid #2E7D32",background:"#fff",color:"#2E7D32",cursor:"pointer",fontFamily:"inherit",fontWeight:600}}>➕ {p.n}</button>)}
                 </div>}
                 {ab && <div style={{marginTop:5,fontSize:11.5,display:"flex",flexDirection:"column",gap:4}}>
@@ -6411,6 +6427,10 @@ function RecomendadorOrden({ix, err, mon, cultivo, barbecho, cultivosLotes, hist
                 </div>}
               </div>); })}
             {recs.length > 8 && <button onClick={()=>setVerTodos(v=>!v)} style={{...chip(false),alignSelf:"flex-start"}}>{verTodos ? "Ver menos" : `Ver los ${recs.length}`}</button>}
+            {descartados.length > 0 && <div style={{fontSize:11,marginTop:2}}>
+              <span onClick={()=>setVerDescartados(v=>!v)} style={{cursor:"pointer",color:"#C0392B"}}>🚫 {descartados.length} activo{descartados.length>1?"s":""} que controlan esto pero no van acá {verDescartados ? "▲" : "▼"}</span>
+              {verDescartados && descartados.map(d => <div key={d.paId} style={{opacity:0.8,paddingLeft:14}}>{CF.nombreLindo(ix, [d.paId])} (HRAC {d.h.join("+") || "—"}): {d.motivo}.</div>)}
+            </div>}
           </div>
         )}
         <div style={{fontSize:10.5,opacity:0.55,marginTop:6}}>Primero los que controlan más objetivos. El ➕ suma tu producto a la receta: después cargale la dosis. Orientativo según CASAFE: manda el marbete.</div>

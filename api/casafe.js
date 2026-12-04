@@ -16,7 +16,7 @@
 import { google } from "googleapis";
 import { claveOk } from "./_clave.js";
 
-const ARCHIVO = process.env.DRIVE_CASAFE_FILE || "1PHQAzEerdhHFq6O6f-Br4JSvJihl73KE";
+const ARCHIVO = process.env.DRIVE_CASAFE_FILE || "1NxmhnNJhjFT-9SEjoiR292Wl8SURX5CY";
 const CACHE_MS = 30 * 60 * 1000;
 let cache = null; // { t, datos }
 
