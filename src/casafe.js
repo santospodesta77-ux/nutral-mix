@@ -285,7 +285,7 @@ const SINONIMOS_MALEZA = {
   "CARDO RUSO":/SALSOLA/, "QUINOA":/CHENOPODIUM/, "BOWLESIA":/BOWLESIA/, "ORTIGA MANSA":/LAMIUM/,
   "NABO / MOSTACILLA":/BRASSICA|RAPHANUS|RAPISTRUM|SISYMBRIUM|HIRSCHFELDIA/, "NABO":/BRASSICA|RAPHANUS/, "MOSTACILLA":/RAPISTRUM|SISYMBRIUM|HIRSCHFELDIA/,
   "RAIGRAS":/LOLIUM/, "AVENA GUACHA":/AVENA FATUA|AVENA SPP|AVENA STERILIS/, "CEBADILLA":/BROMUS/, "VERDOLAGA":/PORTULACA/,
-  "CHAMICO":/DATURA/, "MALVA":/ANODA|MALVA|SIDA|MALVASTRUM/, "PELUDILLA":/GAMOCHAETA|GNAPHALIUM/, "VIOLA":/VIOLA/,
+  "CHAMICO":/DATURA/, "MAIZ GUACHO":/ZEA MAYS/, "SOJA GUACHA":/GLYCINE MAX/, "GIRASOL GUACHO":/HELIANTHUS ANNUUS/, "MALVA":/ANODA|MALVA|SIDA|MALVASTRUM/, "PELUDILLA":/GAMOCHAETA|GNAPHALIUM/, "VIOLA":/VIOLA/,
   // plagas
   "ISOCA":/HELICOVERPA|RACHIPLUSIA|SPODOPTERA|ANTICARSIA|COLIAS|MOCIS|PSEUDALETIA|CHRYSODEIXIS|HELIOTHIS/, "COGOLLERO":/SPODOPTERA FRUGIPERDA/,
   "BOLILLERA":/HELICOVERPA|HELIOTHIS/, "ORUGA MILITAR":/SPODOPTERA|PSEUDALETIA|MYTHIMNA/, "GUSANO CORTADOR":/AGROTIS|PERIDROMA|PORPHYRINIA/,
@@ -312,29 +312,107 @@ export function malezasCasafe(ix, nombre){
 export const malezasDeMonitoreo = texto => String(texto || "").split(/[,;]+/).map(s => s.trim()).filter(Boolean);
 
 // ── Recomendador: activos registrados para un cultivo que controlan las malezas ─────────
-// Devuelve [{paId, n, h, cubre:[nombres monitoreo], recs:[...], rot:[restricciones relevantes]}] ordenado por cobertura
-export function recomendar(ix, {cultivo, barbecho, malezas, cultivosLotes, cat = "HER"}){
-  const cvs = barbecho ? ["BARBECHO"] : cultivosCasafe(cultivo);
+// momento: "BL" | "BC" | "PS" | "PRE" | "POST" (del tipo de tratamiento).
+// aptitud(nombreActivo, cultivo, momento) → "1" | "0" | "A" | null  (matriz RESTRICCIONES de la app).
+// gruposReceta: grupos HRAC que ya están en la receta.
+// Devuelve [{paId, n, h, cubre, recs, rot, dosis, alternativas:[…], motivo?}] — los descartados van en .descartados
+const GRAMINEAS_CV = new Set(["MAIZ","SORGO","TRIGO","CEBADA","AVENA","CENTENO","CEREALES DE INVIERNO","ARROZ","MIJO"]);
+const MOM_PRE_SIEMBRA = /pre-?\s*siembra|presiembra|pre-?\s*emerg|preemerg|barbecho|antes de (la )?siembra|previo a la siembra|v0\b/i;
+export function recomendar(ix, {cultivo, barbecho, momento, malezas, cultivosLotes, cat = "HER", aptitud, gruposReceta = []}){
+  const cvCult = cultivosCasafe(cultivo);
+  const mom = momento || (barbecho ? "BC" : "");
+  const enPresiembra = barbecho && cvCult.length && (mom === "PS" || mom === "PRE");
+  // Qué filas de CASAFE valen: barbecho, y si es presiembra/preemergencia del cultivo, también las del cultivo que dicen pre-siembra/pre-emergencia
+  const valeRec = r => {
+    if(barbecho && r.cv === "BARBECHO") return true;
+    if(!cvCult.includes(r.cv)) return false;
+    if(!barbecho) return true;
+    return enPresiembra && MOM_PRE_SIEMBRA.test(r.mom || "");
+  };
   const objetivos = malezas.map(m => ({m, idx: new Set(malezasCasafe(ix, m))})).filter(o => o.idx.size);
   const porPa = new Map();
   ix.db.rec.forEach(r => {
-    if(!cvs.includes(r.cv) || (r.cat && r.cat !== cat)) return;
+    if(!valeRec(r) || (r.cat && r.cat !== cat)) return;
     const cubre = objetivos.filter(o => r.mz.some(i => o.idx.has(i))).map(o => o.m);
     if(!cubre.length && objetivos.length) return;
     const e = porPa.get(r.pa) || {paId: r.pa, cubre: new Set(), recs: []};
-    cubre.forEach(c => e.cubre.add(c)); e.recs.push(r); porPa.set(r.pa, e);
+    cubre.forEach(c => e.cubre.add(c)); e.recs.push({...r, _cubre: cubre}); porPa.set(r.pa, e);
   });
-  const siguientes = [...new Set((cultivosLotes || []).flatMap(cultivosCasafe))].filter(c => !cvs.includes(c));
-  return [...porPa.values()].map(e => {
+  // Cultivos que vienen después: los del lote y, si es barbecho/presiembra, el que se va a sembrar
+  const siguientes = [...new Set([...(cultivosLotes || []).flatMap(cultivosCasafe), ...(barbecho ? cvCult : [])])].filter(c => barbecho || !cvCult.includes(c));
+  const descartados = [];
+  const lista = [...porPa.values()].map(e => {
     const p = ix.pa.get(e.paId) || {};
+    const h = [...new Set((p.h || []).filter(g => g !== "0"))];
     const rot = (ix.rotPorPa.get(e.paId) || []).filter(r => r.tipo === "esperar / no sembrar" && r.dias && siguientes.includes(r.cv));
-    // Malezas con resistencia reportada a TODOS los grupos del activo: figura en el marbete, pero no conviene contarla
-    const h = (p.h || []).filter(g => g !== "0");
     const resiste = cat === "HER" ? [...e.cubre].filter(m => { const r = RESISTENCIAS_AR[normC(m)] || []; return h.length && h.every(g => r.includes(g)); }) : [];
-    return {...e, cubre: [...e.cubre].filter(m => !resiste.includes(m)), resiste, n: p.n, h: p.h || [], gr: p.gr || [], mo: p.mo || [], rot};
-  }).filter(e => e.cubre.length || !objetivos.length)
-    .sort((a, b) => b.cubre.length - a.cubre.length || a.rot.length - b.rot.length || String(a.n).localeCompare(String(b.n)));
+    const cubre = [...e.cubre].filter(m => !resiste.includes(m));
+    // Dosis: la fila que cubre más objetivos (y, a igualdad, la de dosis más alta = la maleza más difícil)
+    const pref = r => (r.cv === "BARBECHO" && barbecho ? 1 : 0);
+    const mejor = [...e.recs].sort((a, b) => b._cubre.length - a._cubre.length || ((b.rg?.[1] || 0) - (a.rg?.[1] || 0)) || pref(b) - pref(a))[0];
+    // Dosis por objetivo: rango de las filas que lo nombran (misma concentración), así gramón no queda con la dosis de anuales
+    const dosisObj = cubre.map(m => ({m, d: rangoDosis(e.recs.filter(r => r._cubre.includes(m)))})).filter(x => x.d);
+    const out = {...e, cubre, resiste, n: p.n, h, gr: p.gr || [], mo: p.mo || [], rot, dosis: mejor?.dosis, dosisObj, recMejor: mejor, avisos: []};
+    if(cat !== "HER" || !cvCult.length) return out;
+    // 1) Matriz de la app (cultivo × momento)
+    const ap = aptitud && mom ? aptitud(p.n || "", cultivo, mom) : null;
+    if(ap === "0"){ out.motivo = `no va en ${cultivo} en este momento (${mom})`; descartados.push(out); return null; }
+    if(ap === "A") out.avisos.push(`En ${cultivo} depende del intervalo a siembra: verificar marbete.`);
+    // 2) Graminicida (HRAC 1) antes de sembrar o sobre una gramínea, sin registro para ese cultivo → no
+    const registradoEnCultivo = (ix.recPorPa.get(e.paId) || []).some(r => cvCult.includes(r.cv));
+    if(h.includes("1") && cvCult.some(c => GRAMINEAS_CV.has(c)) && !registradoEnCultivo && mom !== "BL"){
+      out.motivo = `graminicida: mata ${cultivo} si queda residuo; no va en ${MOM_TXT[mom] || "este momento"} de ${cultivo}`;
+      descartados.push(out); return null;
+    }
+    // 3) Presiembra/preemergencia: un residual de barbecho que no está registrado en el cultivo que se siembra no va
+    //    (p. ej. clorimurón o sulfometurón antes de maíz). Quedan los quemantes sin residualidad y lo que la matriz habilita.
+    const sinResidual = h.length > 0 && h.every(g => ["9", "10", "22", "4"].includes(g));
+    if((mom === "PS" || mom === "PRE") && !registradoEnCultivo && !sinResidual && ap !== "1" && ap !== "A"){
+      out.motivo = `no está registrado en ${cultivo} y deja residuo en el suelo: no hay dato de que se pueda sembrar ${cultivo} encima`;
+      descartados.push(out); return null;
+    }
+    // 4) Restricción de siembra del propio cultivo a sembrar (presiembra/barbecho corto): queda afuera
+    const rotCultivo = barbecho ? rot.filter(r => cvCult.includes(r.cv)) : [];
+    if(rotCultivo.length && (mom === "PS" || mom === "PRE" || mom === "BC")){
+      const r = rotCultivo.sort((a, b) => b.dias - a.dias)[0];
+      out.motivo = `hay que esperar ${r.dias >= 60 ? `${Math.round(r.dias / 30)} meses` : `${r.dias} días`} para sembrar ${r.cv}`;
+      descartados.push(out); return null;
+    }
+    return out;
+  }).filter(Boolean).filter(e => e.cubre.length || !objetivos.length);
+  // Orden: cubre más · no repite un grupo que ya está en la receta · sin restricciones · nombre
+  const repiteReceta = e => e.h.length > 0 && e.h.every(g => gruposReceta.includes(g));
+  lista.sort((a, b) => b.cubre.length - a.cubre.length || repiteReceta(a) - repiteReceta(b) || a.rot.length - b.rot.length || String(a.n).localeCompare(String(b.n)));
+  // Un activo por grupo HRAC con los mismos objetivos: los otros quedan como alternativas
+  const final = [], porClave = new Map();
+  lista.forEach(e => {
+    e.repiteReceta = repiteReceta(e);
+    const clave = cat === "HER" && e.h.length ? `${e.h.slice().sort().join("+")}|${e.cubre.slice().sort().join(",")}` : `pa:${e.paId}`;
+    const lider = porClave.get(clave);
+    if(lider){ lider.alternativas.push(e); return; }
+    e.alternativas = []; porClave.set(clave, e); final.push(e);
+  });
+  final.descartados = descartados;
+  return final;
 }
+// "PC 24%: 1200 cm3/ha", "PC 24%: 1000 - 1400 cm3/ha" … → "PC 24%: 1000–1400 cm3/ha" (la concentración más citada)
+function rangoDosis(rows){
+  if(!rows.length) return "";
+  const grupos = new Map();
+  rows.forEach(r => { const t = String(r.dosis || "");
+    const pc = (t.match(/PC\s*([\d.,]+\s*%)/i) || [])[1] || "";
+    const m = [...t.matchAll(/(\d+(?:[.,]\d+)?)\s*(?:(?:-|–|a)\s*(\d+(?:[.,]\d+)?))?\s*(cm3|cc|ml|l|lts?|g|kg|grs?)\s*\/?\s*(?:ha|hect)/gi)][0];
+    if(!m) return;
+    const n = x => Number(String(x).replace(",", "."));
+    const u = m[3].toLowerCase().replace(/^(lts?|l)$/, "l").replace(/^(cc|ml)$/, "cm3").replace(/^grs?$/, "g");
+    const k = `${pc}|${u}`; const g = grupos.get(k) || {pc, u, a: Infinity, b: 0, c: 0};
+    g.a = Math.min(g.a, n(m[1])); g.b = Math.max(g.b, n(m[2] || m[1])); g.c++; grupos.set(k, g); });
+  const g = [...grupos.values()].sort((x, y) => y.c - x.c)[0];
+  if(!g) return String(rows[0].dosis || "").split("\n")[0].slice(0, 70);
+  const f = v => Number(v).toLocaleString("es-AR", {maximumFractionDigits: 3});
+  return `${g.pc ? `PC ${g.pc}: ` : ""}${g.a === g.b ? f(g.a) : `${f(g.a)}–${f(g.b)}`} ${g.u}/ha`;
+}
+const MOM_TXT = {BL:"barbecho largo", BC:"barbecho corto", PS:"presiembra", PRE:"preemergencia", POST:"postemergencia"};
 export const sinMalezasReconocidas = (ix, malezas) => malezas.filter(m => !malezasCasafe(ix, m).length);
 
 // ── Técnica de aplicación (caudal, presión, pastillas, gota) ─────────────
@@ -424,7 +502,10 @@ export function recomendarEquipo(ix, productos, asignados){
 export const RESISTENCIAS_AR = {
   "RAMA NEGRA":["9","2"], "YUYO COLORADO":["9","2","4"], "SORGO DE ALEPO":["9","1"], "RAIGRAS":["9","1","2"],
   "PATA DE GANSO":["9","1"], "CAPIN":["9"], "CHLORIS":["9"], "NABO":["9","2"], "NABO / MOSTACILLA":["9","2"], "AVENA GUACHA":["1"],
+  // Guachos: no es resistencia sino tecnología del cultivo anterior (casi todo es RR; mucho maíz además es CL/IMI)
+  "MAIZ GUACHO":["9"], "SOJA GUACHA":["9"], "GIRASOL GUACHO":["2"],
 };
+export const NOTA_RESISTENCIA = m => /GUACH/.test(normC(m)) ? "es tolerante (viene de un híbrido/variedad RR o CL)" : "hay resistencia reportada";
 const CAMPO_MONIT = {HER:"malezas", INS:"plagas", FUN:"enfermedades"};
 export function informeAplicacion(ix, t, ctx = {}){
   const prods = (t.productos || []).filter(p => p.n && p.d > 0);
