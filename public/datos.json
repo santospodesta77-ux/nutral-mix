@@ -1,221 +1,234 @@
 {
-  "generado": "2026-12-04T09:50:47.400Z",
+  "generado": "2026-12-04T12:29:02.729Z",
   "warnings": [
-    "Lote L3H-13 con campo 'L3H' y lote '13ch' / '13G' / '12,0': se transcribió el lote tal como figura en la columna lote (13ch → 13CH, 12,0 → 12, 1,0 → 1, etc.).",
-    "Filas 'PULVERIZADA TERRESTRE' se interpretan como el costo de la labor de aplicación (precio por ha) y no como producto; se usa como costo de la aplicación.",
-    "El 18/3/2026 L3H 12 y L3H 13G: FLUMETSULAN sin precio en planilla; costo calculado solo con productos con precio.",
-    "El 24/4/2026 L3H 13CH figura dos veces el producto A35T - GOLD (20 ha y 10 ha); se tomó como una sola aplicación de 20 ha y se listó el producto una vez.",
-    "Planilla recibida es solo el fragmento 1/36; solo se transcriben las labores presentes.",
-    "En las filas del 10/3/2026 (L3H 13ch) el cultivo es 'cebada' pero la fecha es previa al ciclo de cebada; se transcribió literalmente.",
-    "No se incluyen rotaciones, suelos ni texturas porque la planilla recibida no contiene esos datos.",
-    "La planilla recibida es solo LABORES/REGISTRO [2/36]; no contiene datos de ROTACIONES ni ANÁLISIS DE SUELO, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos",
-    "No hay fertilizaciones en esta planilla (solo aplicaciones fitosanitarias)",
-    "La última fila (L3H lote 27, 11/06/2026, 50 ha, maiz) solo trae el ítem PULVERIZADA TERRESTRE, sin productos listados",
-    "Los lotes '13ch' (campo lote 'L3H-13c') y '10 O' se transcribieron tal cual figuran en la columna lote",
-    "El costo de cada aplicación se calculó como la suma de la columna '$us totales' de las filas del mismo grupo (incluye la pulverizada terrestre)",
-    "La planilla está truncada en la última fila (LAS TIAS lote 11, 24/06/2026): solo figuran PULVERIZADA TERRESTRE y GLIFOSATO GRANULADO; se transcribió lo disponible.",
-    "No se incluyen datos de rotaciones, suelos ni textura: esta planilla contiene solo registro de labores.",
-    "Planilla de LABORES/REGISTRO (parte 4/36): no contiene rotaciones, suelos ni textura; solo se transcriben APLICACIONES y FERTILIZACIONES.",
-    "Lote 'maiz humed' en LA DORA: se transcribió literalmente como 'maiz humed'.",
-    "Lotes 'L3H 13c' / '13ch' (L3H): se transcribió '13ch' tal como figura en la columna lote.",
-    "Lote 'L3H 10': la fecha 07/07/2026 aparece con dos filas de MAP (30 ha, dosis 0,07) y una fila de INCORPORADA (25 ha, sin fertilizante registrado en esa parte); se transcribió tal cual.",
-    "Filas de 'PULVERIZADA TERRESTRE' e 'INCORPORADA' sin dosis: son labores de maquinaria, no se agregaron como producto.",
-    "FERTILIZACIONES: filas sin dosis en kg/ha explícita; la dosis de la planilla viene en toneladas/ha (ej. 0,050 = 50 kg/ha) y se convirtió a kg/ha.",
-    "Los costos de aplicación se calcularon sumando 'precio × total' no disponible; se usó la suma de la columna '$us totales' del lote cuando corresponde.",
-    "En la planilla hay filas de 'INCORPORADA' y 'Fina fert' (labores de incorporación/siembra) con costo propio; no se registran como aplicaciones ni fertilizaciones, solo como costo en el campo 'costo' del grupo correspondiente cuando aplica",
-    "Las filas de siembra con semilla propia (TRIGO PROPIO, CEBADA PROPIA) no son fertilizaciones ni aplicaciones de agroquímicos; se omiten",
-    "Lote 'L3H 10 O' se transcribe como 'L3H|10 O' tal cual figura en la planilla",
-    "Los lotes 'L3H 13 g' y 'L3H 13 c' se normalizan a '13G' y '13C' según la columna lote de la planilla",
-    "Los lotes 'EL ABUELO 1 y 3' y 'EL ABUELO 2,4 y 5' agrupan varios lotes en una sola fila; se transcriben tal cual como lote '1 y 3' y '2,4 y 5'",
-    "DON RAMON lote 6 (verdeo) y el campo EL ABUELO no figuran en INV/PLAN porque esta planilla es solo de labores",
-    "La planilla está truncada en la última fila (LOS ABUELOS 3, solo CONTROLMAX); el resto de productos de ese grupo no está presente y no se inventa",
-    "Lote 'LA DORA|5' con cultivo 'soja y maiz' (dos cultivos en la misma celda): sin tipo de cultivo único, se transcribe tal cual en 'cultivo'",
-    "Cultivos 'vicia con triticale' y 'vicia y triticale' no son valores estándar: se transcriben literalmente en mayúsculas",
-    "Campo 'EL 5' aparece en la planilla como '5' (columna campo); se normalizó a 'EL 5' por coincidencia con la lista de campos válidos",
-    "Fila 'EL TORELLO 1': el lote viene como '1,0' y se transcribió como '1'; idem 'LA DORA 5,0' → '5'",
-    "Fila 'Fina fert' (LOS ABUELOS 8B, 5B, EL 5 2, LA CHOLITA 3, LA DORA 8, EL DESCANSO 8/1/7) sin producto fertilizante específico ni dosis: se registró como siembra/labor de fina, el producto de la semilla (CENTENO/TRIGO/AVENA/CEBADA PROPIO) no es fertilizante, por lo que no se agregó a FERTILIZACIONES",
-    "Filas 'Fina fert' tienen precio 57 y total de dosis vacío; no se pudo asignar producto/dosis de fertilizante",
-    "Dosis de 'Coady. RizoSpray' = 0,05 en LOS ABUELOS 3 (corrector, no producto principal)",
-    "Fila 'PULVERIZADA TERRESTRE' se interpreta como labor de aplicación (costo de pasada) y no como producto",
-    "Planilla LABORES/REGISTRO: solo se transcribieron aplicaciones; no hay datos de rotaciones, suelos ni fertilizaciones en esta planilla.",
-    "Las filas 'PULVERIZADA TERRESTRE' son labor de aplicación (no producto): no se incluyeron en el listado de productos.",
-    "Cultivo 'soja y maiz' (LA DORA 5, 2 N, 2 NS): transcripto literal como 'SOJA Y MAIZ'.",
-    "Lotes 'LA DORA|2 N' y 'LA DORA|2 NS' transcriptos tal cual figuran en la planilla.",
-    "Lote 'LAS TIAS|10 sector 2' transcripto tal cual figura en la planilla.",
-    "Fecha 3/9/2026 interpretada como 3 de septiembre (formato día/mes/año): 2026-09-03; 6/9/2026 como 2026-09-06.",
-    "Costo de cada aplicación = suma de los $us totales de todas sus filas (labor + productos), redondeado a 1 decimal.",
-    "Los productos 'Fluroxipir 48%' y 'Coady. RizoSpray...' de L3H se transcribieron literalmente; la planilla está cortada y la última fila de L3H 21 puede estar incompleta (faltan Coady. RizoSpray en L3H 21).",
-    "La planilla recibida es solo LABORES/REGISTRO; no contiene datos de rotaciones, suelos ni texturas, por lo que esas secciones quedan vacías.",
-    "Las fechas vienen en formato DÍA/MES/AÑO: '6/9/2026' se transcribió como 2026-09-06.",
-    "El lote 'L3H 1 sin cabecera' se transcribió literalmente como lote '1 sin cabecera'.",
-    "Los cultivos de las aplicaciones (soja, maiz, girasol) se transcribieron en mayúsculas tal como figuran en la planilla.",
-    "Las filas PULVERIZADA TERRESTRE son labor de aplicación sin dosis; no se incluyeron como producto (solo tienen costo de labor).",
-    "Los lotes L3H|24 sector 2 y L3H|28 (girasol) no se incluyen en HISTORICO_ROTACION, INV_26, PLAN_2627 ni CULT_2526 porque esta planilla es solo de labores y no trae rotaciones.",
-    "En la planilla algunas filas de lote vienen como número decimal (ej. '28,0', '22,0', '6,0'); se normalizaron a '28', '22', '6'.",
-    "La fila de 'PULVERIZADA TERRESTRE' es el costo de la labor y no se incluyó como producto.",
-    "Las filas de aplicación de EL DESCANSO lote 6, 4 y 2 incluyen RizoSpray Corrector Secuestrante con dosis 0,305 / 0,31 (valores mayores a los habituales); se transcribieron tal cual.",
-    "Planilla de registro de labores: solo se transcribieron APLICACIONES. No hay datos de rotaciones, suelos ni fertilizaciones en esta sección.",
-    "LA CHOLITA 2 (16/9/2026): la fila de PULVERIZADA TERRESTRE no aparece; solo hay productos. El costo total se calculó sumando solo los productos presentes (sin costo de labor).",
-    "LA CHOLITA 2: 'clorimuron 75% max sigma' tiene precio 0,00 y $us totales 0,0.",
-    "LA CUCA 1: 'clorimuron 75% max sigma' tiene precio 0,00 y $us totales 0,0.",
-    "LA CUCA 1: Dicamba, fila con precio 7,1 y $us totales 76 (sin decimales en la planilla).",
-    "LA CUCA 4N, LA DORA 5/4/7, LAS TIAS 10 sector 2/11: filas de PULVERIZADA TERRESTRE incluidas en el costo con precio 6,30 por ha.",
-    "Cultivos en planilla vienen en minúscula/mayúscula mezclados; se normalizaron a MAYÚSCULAS.",
-    "Fecha 16/9/2026 interpretada como DÍA/MES/AÑO = 2026-09-16 (formato argentino), igual para 17/9 y 23/9.",
-    "La planilla solo contiene registro de labores (aplicaciones); no hay datos de rotaciones, suelos ni fertilizaciones, por lo que esas secciones no se incluyen.",
-    "La fila 'PULVERIZADA TERRESTRE' es el costo de la labor de aplicación y se sumó al costo total, pero no se listó como producto.",
-    "Los cultivos 'maiz' y 'sorgo' venían en minúscula en LOS NIETOS y DON MARCELINO; se pasaron a mayúsculas.",
-    "Las fechas de la planilla (21/9/2026, 4/10/2026, 2/10/2026) son posteriores a la campaña 26-27 en curso; transcriptas literalmente en formato DÍA/MES/AÑO.",
-    "Esta planilla solo contiene LABORES/REGISTRO; no hay datos de rotaciones, suelos ni texturas, por lo que esas secciones no se incluyen.",
-    "En DON MARCELINO lote 5 solo figura la aplicación de Atrazina (sin fila de pulverizada terrestre ni otros productos).",
-    "En L3H lote 4 la fertilización (Nitromag z) figura con dosis 100 y precio 0,00; la fila VOLEADA tiene precio 10,00/ha. Se transcribe la dosis tal cual (sin unidad en la planilla).",
-    "Los registros de L3H lote 4 (VOLEADA + Nitromag z) no tienen costo por ha del producto (precio 0,00); costoHa de la fertilización se informa como 0.",
-    "La planilla recibida es solo LABORES/REGISTRO (fragmento 14/36): no contiene rotaciones, suelos ni texturas, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos.",
-    "Fechas interpretadas como DÍA/MES/AÑO: 2/10/2026 = 2 de octubre, 5/10/2026 = 5 de octubre, 6/10/2026 = 6 de octubre.",
-    "Lote 'L3H 26 sin cabecera' y 'L3H 27 sin cabecera' transcriptos literalmente como '26 sin cabecera' y '27 sin cabecera'.",
-    "Lote L3H|7 (6/10/2026): aparecen 4 bloques de aplicación con misma fecha+campo+lote; tres con 20 ha (idénticos entre sí, deduplicados a uno) y uno con 22 ha (distinto, conservado como aplicación separada).",
-    "Aplicaciones en LOS ABUELOS 8B y 5B (5/10/2026): 'VOLEADA' + 'nitromag z' se registraron como fertilización (producto nitromag z, 100 kg/ha); el tipo de fertilización no figura en la planilla, se omite.",
-    "LA ILUSION 6 (2/10/2026): solo aparece ACEITE METILADO ROCIO x 3 LT (dosis 0,10, 50 ha), sin otros productos en este fragmento.",
-    "En las aplicaciones, el costo se calculó como la suma de la columna '$us totales' de todas las filas (incluida PULVERIZADA TERRESTRE) de cada lote/fecha.",
-    "Las fechas de la planilla (6/10/2026) se interpretaron como DÍA/MES/AÑO → 2026-10-06 (6 de octubre).",
-    "L3H lote 7: el bloque completo de aplicación aparece duplicado dos veces con idéntica fecha/campo/lote/ha (3 ha); se deduplicó a una sola aplicación.",
-    "L3H lote '7 franja maiz' (3 ha, mismos productos y fecha que L3H 7): se transcribió como lote separado '7 FRANJA MAIZ' tal como figura en la planilla; revisar si corresponde al mismo lote 7.",
-    "Las filas 'PULVERIZADA TERRESTRE' se usaron como costo de aplicación (precio por ha), no como producto.",
-    "Costo por ha de cada aplicación = suma de dosis x precio de productos + precio de pulverizada terrestre; el campo 'costo' se calculó solo a partir de datos presentes en la planilla.",
-    "L3H 8: última fila de Corrector Secuestrante trae dosis '0,0' y ha '28' (dato de dosis posiblemente incompleto); se transcribió el producto sin dosis y se usó el total 0,98 como referencia.",
-    "Todas las fechas de esta planilla corresponden a octubre 2026 (día/mes/año): 6/10/2026 → 2026-10-06, 7/10/2026 → 2026-10-07, 9/10/2026 → 2026-10-09, 2/10/2026 → 2026-10-02.",
-    "Esta planilla solo contiene registro de labores; no incluye rotaciones, suelos ni textura, por lo que esas secciones se omiten.",
-    "Las filas de 'PULVERIZADA TERRESTRE' y 'SIEMBRA' son costos de labor, no productos; se usaron para el costo de la aplicación pero no se listan como producto.",
-    "Los lotes '26 cabecera' y '27 cabecera' de L3H se transcribieron literalmente como lotes distintos de L3H 26 y L3H 27.",
-    "Las siembras de maíz del 9/10 (DK6962 y NITROCOMPLEX) no encajan en APLICACIONES ni en FERTILIZACIONES con el esquema dado; NITROCOMPLEX se registró como fertilización de siembra y DK6962 (semilla) se omitió.",
-    "Las filas de aplicación de las pulverizaciones del 2/10 en LOS ABUELOS 8A están truncadas en la planilla (terminan en Dicamba); se transcribió solo lo presente.",
-    "No se incluyó la dosis en APLICACIONES porque el esquema de salida solo prevé lista de productos.",
-    "Los lotes 4,0 / 2,0 / 3,0 / 6,0 / 1,0 de la planilla se transcribieron como 4 / 2 / 3 / 6 / 1 (se quitó el decimal ',0').",
-    "Productos de las aplicaciones: la planilla trae muchos productos por lote; se listan solo los productos de las filas presentes en este fragmento.",
-    "Las filas 'PULVERIZADA TERRESTRE' no son un producto sino una labor de servicio; no se incluyó en la lista de productos.",
-    "El cultivo en algunas filas aparece en minúscula (maiz, soja, girasol); se normalizó a MAYÚSCULAS.",
-    "Fechas transcriptas como DÍA/MES/AÑO: 2/10/2026 = 2 de octubre, 14/10/2026 = 14 de octubre, 15/10/2026 = 15 de octubre.",
-    "Costo de aplicaciones calculado como suma de la columna '$us totales' de las filas de producto y de pulverizada terrestre de cada lote.",
-    "Planilla LABORES/REGISTRO parcial [18/36]: solo contiene APLICACIONES. No hay datos de rotaciones, suelos ni fertilizaciones en este fragmento.",
-    "Fechas leídas como DÍA/MES/AÑO (formato argentino): 15/10/2026 = 2026-10-15, 9/10/2026 = 2026-10-09, 19/10/2026 = 2026-10-19.",
-    "Lote LA CUCA|3N, LA CUCA|4N: lotes con sufijo 'N' transcriptos literalmente.",
-    "Lote EL ABUELO|1 (girasol, 42 ha): solo figura la fila PULVERIZADA TERRESTRE, sin productos en este fragmento (probablemente continúa en el siguiente tramo).",
-    "Filas 'PULVERIZADA TERRESTRE' sin dosis son el costo de la labor de pulverizado; se tomaron para el costo total pero no se listan como producto.",
-    "Cultivos en minúscula en la planilla (girasol, maiz, cebada, soja) normalizados a MAYÚSCULAS sin otro cambio.",
-    "Costo por aplicación calculado como suma de la columna '$us totales' de las filas del mismo lote/fecha (incluye pulverizada terrestre).",
-    "ENRIQUE|ANDRES|FAROUX como productores no tienen campo en el esquema de salida; se omiten.",
-    "Planilla LABORES/REGISTRO fragmento 19/36: contiene solo aplicaciones (no hay fertilizaciones, rotaciones ni suelos).",
-    "Las filas con producto 'PULVERIZADA TERRESTRE' son costo de labor, no producto: se usó su costo ($us totales) como costo de la aplicación y no se listó como producto.",
-    "Aplicaciones con fecha 19/10/2026 y 20/10/2026 interpretadas como día/mes/año.",
-    "Costo = suma de la columna '$us totales' de todas las filas del lote en esa fecha (incluyendo la fila de pulverizada terrestre cuando existe). En EL ABUELO lote 1 no hay fila de pulverizada terrestre, por lo que el costo suma solo productos.",
-    "Esta planilla (parte 20/36) contiene solo registros de LABORES. No hay datos de rotaciones, suelos ni textura en este fragmento.",
-    "Fechas interpretadas en formato argentino DD/MM/AAAA (ej. 20/10/2026 = 20 de octubre de 2026).",
-    "Aplicaciones deduplicadas por fecha+campo+lote+ha. Los costos se calcularon como suma de (dosis × precio × ha) de los productos más el costo de la pulverización/aplicación terrestre ($/ha × ha, columna '$us totales' de la fila de labor).",
-    "Siembras y fertilizaciones incorporadas con costo de labor incluido en 'costoHa' cuando corresponde. Semilla Sun/Syn 3970 con precio 0,00 o sin costo coherente: no se incluyó como fertilización.",
-    "Labor INCORPORADA en L3H|2 (21/10/2026) con UREA-S NUTRIEN registrada como fertilización de cobertura.",
-    "Fila 'syn 3970 cl' en L3H|22 con precio 296,00 y total 4236,0: es semilla, no fertilizante; se omite de FERTILIZACIONES.",
-    "Campo 'LA ILUSION' lote 1: solo hay fila de PULVERIZADA TERRESTRE sin productos (planilla cortada); se registra aplicación sin productos.",
-    "La planilla recibida contiene solo la hoja LABORES/REGISTRO (parte 21/36): no incluye datos de rotaciones, suelos ni texturas, por lo que esas secciones se omiten.",
-    "Todas las labores de la planilla tienen fecha de octubre de 2026 (futuras respecto de las campañas de rotación); se transcribieron literalmente.",
-    "Las filas de 'PULVERIZADA TERRESTRE' no tienen producto ni dosis: se tomaron solo como labor de aplicación (costo) y no se listan como producto.",
-    "La planilla no indica el tipo de las filas (aplicación o fertilización): todas las filas son agroquímicos (herbicidas, coadyuvantes), por lo que se transcribieron como APLICACIONES; no hay fertilizaciones.",
-    "Columnas 'orden', 'principio activo' y 'HRAC' vacías o ausentes en todas las filas.",
-    "Productor 'MATEAN SAS', 'MARIANO - ANDRES' y 'SUC' no se incluyen en el JSON (el esquema no tiene campo productor).",
-    "El costo de cada aplicación se transcribió como la suma de la columna '$us totales' de todas las filas del mismo lote y fecha (incluida la fila de pulverizada terrestre).",
-    "La planilla contiene solo labores/registro; no hay datos de rotaciones, suelos ni textura, por lo que esas secciones se omiten.",
-    "Las filas 'PULVERIZADA TERRESTRE' y 'SIEMBRA' no son productos: se usaron solo como marcador de la aplicación y se excluyeron de la lista de productos.",
-    "Las filas de 'DON ANTONIO 14' y 'DOÑA TERESA 1' (29/10/2026) son SIEMBRA con semilla y fertilizante nitrogenado. No se clasifican como aplicación (no hay pulverización) ni como fertilización de la planilla estándar con dosis claras en kg/ha para todo; se excluyeron por no ser pulverizaciones. NITROCOMPLEX en DON ANTONIO 14 (50 kg/ha) se incluyó como fertilización.",
-    "Lote 'LA DORA|2 N' transcripto literalmente como '2 N'.",
-    "Fechas en formato argentino día/mes/año: 23/10/2026 → 2026-10-23, 29/10/2026 → 2026-10-29.",
-    "El precio de ATRAZINA GESAPRIM 90% en LA DORA 2 N (6,32) y de GLIFOSATO GRANULADO BOX 72% (5,66) difieren de otras filas; se transcribió tal cual para el cálculo del costo.",
-    "En la fila de syn 3970 cl en DOÑA TERESA 1 el total de dosis figura como '5' y en DON ANTONIO 14 como '2,22'; no se usaron para el JSON de salida.",
-    "La planilla recibida es solo LABORES/REGISTRO: no contiene datos de rotaciones ni de suelos, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos.",
-    "Fechas leídas en formato DÍA/MES/AÑO (argentino): 29/10/2026 → 2026-10-29, 27/10/2026 → 2026-10-27, 23/10/2026 → 2026-10-23.",
-    "Las fechas de las labores (octubre 2026) son posteriores a la fecha de las planillas habituales; se transcriben tal cual figuran.",
-    "Lote 13ch (L3H) y 9B (L3H): se transcriben literalmente como figuran en la planilla.",
-    "Las filas de SIEMBRA y PULVERIZADA TERRESTRE son labores de servicio (sin dosis de producto) y no se incluyen como productos; el costo de aplicación está contemplado en el campo costo solo con la suma de costos por fila de la columna '$us totales' de cada fila.",
-    "Fertilizaciones: NITROCOMPLEX se transcribe como fertilización tipo 'Siembra' no especificado en planilla; el tipo se omite por no figurar en la planilla.",
-    "Producto 'syn 3970 cl' (semilla de girasol) NO se incluye en FERTILIZACIONES ni en APLICACIONES: es insumo de siembra, no aplicación ni fertilización.",
-    "Los lotes L3H|3 y L3H|21 tienen cultivo 'SOJA' y los de las filas de aplicación L3H|9B, 19, 20 y 13ch tienen cultivo 'soja'; se normalizan a mayúsculas.",
-    "Fragmento 24/36: solo contiene registro de labores; no hay datos de rotaciones, suelos ni fertilizaciones en este bloque.",
-    "Fechas interpretadas como DÍA/MES/AÑO (formato argentino).",
-    "La fila 'PULVERIZADA TERRESTRE' se interpretó como costo de labor de aplicación (incluido en costo) y no como producto.",
-    "Lote '11,0' transcripto como '11'; lote '10O' transcripto tal cual; '13ch' transcripto como '13CH'.",
-    "Planilla de laboress parcial [25/36]: solo contiene filas de aplicaciones (registro). No hay datos de rotaciones, suelos ni fertilizaciones en este fragmento.",
-    "Lote 'LOS ABUELOS 3O' (3O) transcripto literalmente como '3O'.",
-    "Lotes '3,0', '4,0', '10,0' y '4,0' (EL 5) vienen con coma decimal en la planilla; se normalizaron a '3', '4', '10' y '4'.",
-    "Filas de 7B (LOS ABUELOS) sin valor de cultivo en la planilla; se omite el campo cultivo.",
-    "Aplicaciones deduplicadas por fecha+campo+lote+ha: lotes 3O, 3, 4, 10, 8A, 7B (LOS ABUELOS), 4 (EL 5), L3, L2, Franja 1 (LA MARIA OLIVA).",
-    "Lote 'Franja 1' transcripto como 'FRANJA 1'.",
-    "La planilla recibida (registro 26/36) contiene solo labores/aplicaciones; no hay datos de rotaciones, suelos ni texturas, por lo que esas secciones se omiten.",
-    "Fecha 4/11/2026 interpretada en formato día/mes/año → 2026-11-04.",
-    "Varias aplicaciones contienen un producto 'PULVERIZADA TERRESTRE' (costo de labor, sin dosis); no se incluyó como producto, su costo no se suma al campo 'costo' de ninguna aplicación.",
-    "En LA CHOLITA 2, el producto 'Safiufenacil HEAT x 350 g' figura con total 1,89 (igual dosis 0,04 × 54 = 2,16 esperado) — se transcribió el producto sin inferir cantidad.",
-    "Cultivos 'soja' y 'SOJA' normalizados a SOJA; 'maiz' a MAIZ; 'verdeo' a VERDEO.",
-    "El lote 'DOÑA TERESA 5' solo contiene la fila de PULVERIZADA TERRESTRE en el fragmento recibido (sin productos); se incluye con productos vacíos.",
-    "Fechas con año 2026 en campaña de siembra gruesa (oct-nov 2026): transcriptas literalmente como figuran en la planilla (DD/MM/AAAA).",
-    "Fila 9/11/2026 L3H 17: coragen (Clorantraniliprol) tiene precio 0,00 y total $us 0,0; costo no computable para ese producto.",
-    "Filas de siembra de soja (DM 46E25 SE, DM 47E23 SE, SAUSOR) sin precio ni $us totales; costo de insumos de siembra de soja no disponible.",
-    "L3H 9B: lote con sufijo 'B' transcripto literalmente como '9B'.",
-    "Las filas de SIEMBRA, semilla (syn 3970 cl, DM 46E25 SE, DM 47E23 SE) y NITROCOMPLEX/SAUSOR (fertilizante de siembra) no son aplicaciones de fitosanitarios ni fertilizaciones de arranque/cobertura con tipo definido en la planilla; se incluyen solo los fertilizantes (NITROCOMPLEX, SAUSOR) como FERTILIZACIONES con tipo 'Siembra' por estar asociados a la labor de siembra. Verificar criterio.",
-    "Las fechas de esta planilla (4/11/2026, 5/11/2026, 8/11/2026, 9/11/2026, 10/11/2026) se transcribieron como DÍA/MES/AÑO: son noviembre 2026.",
-    "Las filas SIEMBRA de L3H lotes 19, 20 y 21 son siembras de soja, no aplicaciones ni fertilizaciones. Se omitieron del JSON porque el esquema no tiene sección de siembras.",
-    "L3H lote 21 aparece con dos fechas distintas (5/11/2026 con 63 ha y 8/11/2026 con 32 ha). Son registros separados por fecha y por ha, no duplicados.",
-    "Los productos DM 46E25 SE (semilla) y SAUSOR (inoculante/curasemilla) son insumos de siembra, no de aplicación. Se omitieron junto con SIEMBRA.",
-    "Los costos de las aplicaciones se calcularon como suma de la columna $us totales de las filas de cada lote: la pulverizada terrestre más todos los productos.",
-    "En EL TORELLO 7 el producto Coady. RizoSpray Corrector Secuestrante tiene dosis 0,04 y total 0,98 para 28 ha. Se transcribió tal cual.",
-    "Planilla LABORES/REGISTRO: solo contiene aplicaciones (sin fertilizaciones, rotaciones ni suelos).",
-    "Las fechas vienen en formato DÍA/MES/AÑO: 4/11/2026 = 4 de noviembre 2026; 11/11/2026 = 11 de noviembre 2026.",
-    "Los cultivos de las labores (sorgo, maiz, girasol, soja) se transcribieron en mayúsculas tal cual figuran en la planilla.",
-    "El lote 'LA DORA 2 N' se transcribió como '2 N' tal cual figura en la planilla.",
-    "Los lotes figuran como '1,0', '6,0', etc. (decimal); se normalizaron a '1', '6', etc.",
-    "La última aplicación (LA DORA 4, girasol, 67 ha) solo trae la fila PULVERIZADA TERRESTRE, sin productos en esta planilla.",
-    "'PULVERIZADA TERRESTRE' es un costo de labor (precio 6,30 us/ha), no un producto: no se incluyó en productos y su costo/ha se sumó al costo de cada aplicación.",
-    "Se asumió costo total de aplicación = suma de la columna '$us totales' de todas las filas del lote en esa fecha (incluye pulverizada).",
-    "Planilla de labores/registro: no contiene datos de rotaciones, suelos ni fertilizaciones; solo APLICACIONES.",
-    "Fechas interpretadas como DÍA/MES/AÑO: '11/11/2026' = 2026-11-11, '3/9/2026' = 2026-09-03, '6/9/2026' = 2026-09-06, '9/10/2026' = 2026-10-09.",
-    "Lote 'L3H 13ch' transcripto como '13ch' tal cual figura en la planilla (distinto de '13G').",
-    "Lote 'LAS TIAS 10 sector 1' transcripto como '10 sector 1' tal cual figura (distinto de '10' del 11/11/2026).",
-    "Costo de cada aplicación = suma de la columna '$us totales' de todas sus filas (incluida la fila PULVERIZADA TERRESTRE); los costos de fipronil figuran vacíos y no se sumaron.",
-    "Cada aplicación lista solo los productos químicos; las filas PULVERIZADA TERRESTRE son el costo de labor y no se listaron como producto.",
-    "Las fechas de esta planilla están en 2026 (octubre y noviembre 2026), transcriptas tal cual.",
-    "El lote L3H 21 (9/10/2026) tiene solo el producto Coady. RizoSpray Corrector Secuestrante, sin fila de PULVERIZADA TERRESTRE ni otros productos.",
-    "El registro del lote 1c sector 1 de EL 5 está truncado/incompleto para L3H 1 (solo aparecen PULVERIZADA TERRESTRE y CONTROLMAX).",
-    "Los lotes con ha en 'EL 5|1c sector 1' tienen nombre de lote con texto adicional ('1c sector 1'), transcripto literalmente.",
-    "El tipo de fertilización no figura en esta planilla, por lo que FERTILIZACIONES queda vacío.",
-    "No se incluyen INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS ni TEXTURA_LOTE porque esta planilla solo contiene labores.",
-    "Las fechas de la planilla (17/11/2026 y 18/11/2026) corresponden a noviembre de 2026; se transcribieron tal cual.",
-    "Los lotes 2, 22, 23, 26, 27 y 28 de L3H, junto con DON ANTONIO|9, 8a y 11 sector 2 y DOÑA TERESA|2, tienen aplicaciones en esta planilla, pero esta planilla no incluye datos de rotaciones, suelos ni fertilizaciones.",
-    "Las filas con productos de dosis 0 (fipronil, precio 0) se transcribieron tal cual; el producto no tiene costo informado.",
-    "Las filas 'PULVERIZADA TERRESTRE' son labor de servicio, no producto; se excluyeron de la lista de productos.",
-    "El lote DON ANTONIO|11 sector 2 se transcribió literalmente como '11 sector 2'.",
-    "Las aplicaciones de este tramo son las filas 32/36 de la planilla; pueden existir otras filas de los mismos lotes en otros tramos.",
-    "Planilla LABORES/REGISTRO 33/36: solo se procesaron las filas de aplicaciones y siembras presentes en esta sección; no hay datos de rotaciones ni suelos.",
-    "Las filas de SIEMBRA y los insumos de siembra (semillas DM 46E25 SE, DM 47E23 SE, SAUSOR) no son aplicaciones ni fertilizaciones: no se incluyeron en APLICACIONES. Fertilizaciones: no hay filas de fertilizante en esta sección.",
-    "Fechas de la planilla son 2026 (noviembre): se transcribieron tal cual en formato DD/MM/YYYY -> YYYY-MM-DD.",
-    "Lote 'DON ANTONIO 11 sector 2': se transcribió como lote '11 sector 2' tal cual figura.",
-    "El costo de cada aplicación se calculó sumando las filas de la misma aplicación; el valor 'precio' x 'ha' de algunas filas no se usó, se tomó el $us totales de la planilla.",
-    "Lote EL 5 '1c sector 1': transcripción literal.",
-    "La planilla de labores no incluye rotaciones, suelos ni texturas: solo se transcriben APLICACIONES.",
-    "Las fechas vienen como 23/11/2026 y 24/11/2026 (formato día/mes/año): se transcribieron como 2026-11-23 y 2026-11-24.",
-    "Los costos de las aplicaciones se calcularon sumando la columna '$us totales' de todas las filas de cada orden por lote (incluida la fila de PULVERIZADA).",
-    "LA ADORACION 2, 1 y 6: el fipronil figura con precio 0,00 y $us totales 0 en la planilla; se transcribió tal cual (suma 0).",
-    "LA CHOLITA 1 (girasol): el producto CLEARSOL DF P/ 12 HAS figura con dosis 0,083 tal cual en la planilla.",
-    "EL DESCANSO 8: la planilla trae solo una fila de producto (S-Metolaclor) sin fila de PULVERIZADA; el cultivo es maiz.",
-    "L3H 24 (sorgo, 24/11/2026): solo se registran dos filas de la planilla recibida (PULVERIZADA TERRESTRE y CONTROLMAX); la planilla puede estar truncada.",
-    "Esta planilla (LABORES/REGISTRO 35/36) contiene solo aplicaciones; no incluye datos de rotaciones, suelos ni fertilizaciones, por eso esas secciones quedan vacías.",
-    "Se transcribieron las aplicaciones agrupando filas con misma fecha+campo+lote+ha (cada producto es una fila de la misma aplicación). La línea 'PULVERIZADA TERRESTRE' se tomó como costo de labor (no como producto) y se sumó al costo total junto con los productos.",
-    "Ninguna fila de la planilla trae fertilizantes, por lo que FERTILIZACIONES queda vacío.",
-    "El campo 'costo' de cada aplicación es la suma de la columna '$us totales' de todas las filas del grupo (incluida la pulverizada terrestre cuando existe).",
-    "Fecha 24/11/2026 y 1/12/2026 interpretadas como DÍA/MES/AÑO (24 de noviembre y 1 de diciembre de 2026).",
-    "Se omitió el sufijo ' x 20 LT', ' x LT', etc., NO: los nombres de productos se transcribieron tal cual figuran en la celda.",
-    "La fecha '1/12/2026' se interpretó como día/mes/año (1 de diciembre de 2026) según formato argentino.",
-    "No hay datos de rotaciones ni suelos en esta planilla: INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos.",
-    "Las filas de PULVERIZADA TERRESTRE (DON ANTONIO 1) y el resto de filas por lote corresponden a la misma aplicación (misma fecha+campo+lote+ha) y se consolidaron en una sola entrada por lote.",
-    "No se registraron fertilizaciones: ningún producto de la planilla es un fertilizante.",
-    "La fila de PULVERIZADA TERRESTRE es una labor de aplicación (no un producto) y se omitió de la lista de productos.",
-    "S-METOLACLORO STRIM no tiene HRAC en la planilla; se transcribió sin ese dato.",
-    "APLICACIONES: labor separada de la lista de productos en 80 registro(s)"
+    "La planilla recibida (LABORES/REGISTRO 1/38) solo contiene aplicaciones; no incluye datos de rotaciones, suelos, textura ni fertilizaciones, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS, TEXTURA_LOTE y FERTILIZACIONES quedan vacíos.",
+    "Filas 10/3/2026 L3H lote 13ch: el registro tiene menos columnas que el encabezado; se transcribió precio/costo solo donde era claro. Las columnas orden, dosis, principio activo y HRAC no tienen datos.",
+    "Filas de L3H lote 12 vienen con lote '12,0' (formato numérico); se normalizó a '12'.",
+    "Variantes de lote L3H: '13ch', '13G' y 'L3H-13' (sin sufijo). Se respetó el lote de la columna lote ('13ch' / '13G'); la columna campo-lote 'L3H-13' no distingue entre ambos.",
+    "Aplicación del 18/3/2026 L3H lote 13G y del 24/4/2026 L3H lote 13ch: la última fila de A35T - GOLD del 24/4 tiene 10 ha (distinta a las 20 ha de la aplicación); se dejó como producto adicional sin cambiar las ha de la aplicación.",
+    "FLUMETSULAN (18/3/2026 L3H lote 12) no tiene precio ni total en la planilla; no se incluyó costo para ese producto.",
+    "Costos de aplicaciones: la columna '$us totales' se tomó como costo total de cada producto/pulverizada; el costo de cada aplicación es la suma de los $us totales de sus filas (los valores vacíos no se suman).",
+    "La planilla recibida (LABORES/REGISTRO 2/38) contiene solo la tabla de labores; no hay datos de rotaciones, suelos ni textura, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos",
+    "Las filas de PULVERIZADA TERRESTRE no son productos sino el costo de la labor de aplicación; se usaron para el costo total y no se listan en productos",
+    "La última fila (L3H lote 27, maiz, 11/06/2026) solo trae PULVERIZADA TERRESTRE sin productos en esta porción; se incluye con el costo de labor únicamente",
+    "El lote '13ch' se transcribió literal como figura en la planilla",
+    "El costo de cada aplicación = suma de la columna '$us totales' de todas las filas del lote en esa fecha (labor + productos)",
+    "No se separan fertilizaciones: ninguna fila de esta porción corresponde a fertilización",
+    "Planilla LABORES/REGISTRO: solo se transcribieron APLICACIONES y FERTILIZACIONES; esta planilla no trae rotaciones, suelos ni textura.",
+    "Las filas 'PULVERIZADA TERRESTRE' e 'INCORPORADA' son labores de maquinaria; se usan solo para el costo de la aplicación o fertilización asociada y no figuran como productos.",
+    "Los campos LA DORA lote 'maiz humed', LOS ABUELOS lote '5 b (sur)' y '8B (SUR)' se transcribieron tal cual.",
+    "Los campos SUC (productor) y los lotes con texto libre no se normalizaron más allá de quitar el prefijo del campo.",
+    "La fecha '7/7/2026' se normalizó a 2026-07-07.",
+    "L3H lote 4: el cultivo figura como TRIGO en la fertilización MAP (fila con cultivo TRIGO).",
+    "Fertilización UREA-S NUTRIEN: la dosis aparece como 0,10 (en toneladas/ha según la columna total, equivalente a 100 kg/ha); se transcribió como 100 kg/ha.",
+    "MAP AZURADO NUTRIEN: la dosis 0,05 / 0,07 se expresó como 50 kg/ha y 70 kg/ha.",
+    "L3H lote 10: la fila INCORPORADA de 25 ha (07/07) no tiene un UREA-S asociado en la planilla; no se generó fertilización de UREA para ese lote.",
+    "El costo por hectárea de las fertilizaciones se transcribió desde la columna precio (precio por unidad de producto) multiplicado por la dosis solo cuando era directo; se informa costoHa = precio*dosis redondeado.",
+    "Planilla LABORES/REGISTRO parcial [5/38]: solo contiene aplicaciones y fertilizaciones, no hay datos de rotaciones, suelos ni texturas.",
+    "Lote L3H|10: UREA-S NUTRIEN 07/07/2026 sin fila de labor de incorporación con precio visible; se transcribe solo el producto.",
+    "Lote 'L3H 10 O' (campo L3H, lote '10 O'): se transcribe tal cual como '10 O'.",
+    "Lote EL ABUELO '1 y 3' y '2,4 y 5': se transcriben literalmente como figuran en la columna lote.",
+    "Filas de 'INCORPORADA', 'Fina fert' y 'PULVERIZADA TERRESTRE' son labores de maquinaria (costo por ha), no productos; se usan como costo de labor y no como producto.",
+    "Fertilización con semilla propia (TRIGO PROPIO / CEBADA PROPIA) registrada con tipo 'Siembra' según columna 'Fina fert'; verificar clasificación.",
+    "L3H|10: la fila de UREA-S NUTRIEN no tiene fila 'INCORPORADA' asociada en este fragmento.",
+    "Campo '5' (HAYDEE, lote 2): el nombre '5' no coincide exactamente con 'EL 5' de la lista; se transcribió como 'EL 5' por ser el único campo equivalente en la lista, verificar.",
+    "Fechas del registro leídas como DÍA/MES/AÑO (formato argentino): '1/9/2026' = 2026-09-01, '3/9/2026' = 2026-09-03.",
+    "Las filas 'Fina fert' (fertilización fina con precio 57 USD/ha) y las filas de semilla propia (CENTENO PROPIO, TRIGO PROPIO, AVENA PROPIA, CEBADA PROPIA) son siembras, no aplicaciones de fitosanitarios ni fertilizaciones con producto/dosis definidos. Se registraron como FERTILIZACIONES 'Fina fert' con costoHa 57 y sin dosis, ya que no hay producto ni dosis en la celda.",
+    "Cultivos como 'vicia con triticale', 'vicia y triticale' y 'soja y maiz' se transcribieron literalmente en mayúsculas.",
+    "Lote 1,0 y 5,0 transcriptos como '1' y '5' (el '.0' es formato numérico, no cambia el contenido).",
+    "Los productos 'PULVERIZADA TERRESTRE' son la labor de aplicación (costo 6.3/ha), no un producto; se usó para el costo de la aplicación y no se listó en productos.",
+    "El costo de cada aplicación se tomó como suma de la columna '$us totales' de todas las filas del lote en esa fecha (labor + productos).",
+    "La planilla solo contiene registro de labores (aplicaciones); no hay datos de rotaciones, suelos ni fertilizaciones, por lo que esas secciones se devuelven vacías.",
+    "Las dosis, precios y totales por producto no se incluyen en APLICACIONES porque el formato de salida solo admite fecha, campo, lote, ha, cultivo, costo y lista de productos.",
+    "Los lotes '2 N' y '2 NS' de LA DORA se transcribieron literalmente como figuran en la planilla.",
+    "El lote '10 sector 2' de LAS TIAS se transcribió literalmente.",
+    "El cultivo 'soja y maiz' (LA DORA 5, 2 N, 2 NS) se transcribió literalmente como figura en la planilla.",
+    "El costo de cada aplicación es la suma de la columna '$us totales' de todas las filas (pulverizada terrestre + productos) del mismo lote y fecha.",
+    "La planilla está truncada (fila 7/38); el lote L3H 21 queda incompleto (solo hasta Fluroxipir 48%).",
+    "Los lotes con prefijo numérico decimal (5,0 / 4,0 / 1,0 / 19,0 / 3,0 / 20,0 / 21,0) se normalizaron quitando el decimal (5, 4, 1, 19, 3, 20, 21).",
+    "Esta planilla contiene solo la hoja LABORES/REGISTRO (parte 8/38): no hay datos de rotaciones, suelos ni textura, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE se devuelven vacíos.",
+    "Fecha 6/9/2026 interpretada en formato argentino día/mes/año → 2026-09-06.",
+    "Los lotes figuran con decimal (21,0; 11,0; 2,0; etc.); se transcribieron como números enteros (21, 11, 2, 17, 26, 27, 29, 4).",
+    "Lote 'L3H 1 sin cabecera': transcripto literalmente como '1 sin cabecera'.",
+    "La fila 'PULVERIZADA TERRESTRE' no tiene dosis ni total de producto (solo precio por ha); se interpreta como costo de labor de pulverización. Se sumó su costo al total de la aplicación pero NO se listó como producto.",
+    "Todas las filas de la planilla son aplicaciones de agroquímicos/coadyuvantes; no hay fertilizaciones.",
+    "El campo 'costo' de cada aplicación es la suma de la columna '$us totales' de todas las filas de ese lote (incluida la pulverizada terrestre), sin redondeo extra.",
+    "Lote L3H 21: no tiene fila de PULVERIZADA TERRESTRE; solo productos (EXTREMO y Corrector Secuestrante).",
+    "Lote L3H 4: no tiene fila de CONTROLMAX; solo POWERSPRAY 2,4D, Fluroxipir, Corrector Secuestrante y EXTREMO.",
+    "Fecha repetida (6/9/2026) en todas las filas: se agruparon por campo+lote+ha+fecha como una única aplicación por lote (dedup).",
+    "Las fechas de la planilla (16/9/2026, 17/9/2026, 23/9/2026) se interpretaron como DÍA/MES/AÑO (septiembre de 2026).",
+    "La planilla contiene solo registros de APLICACIONES. No hay datos de rotaciones, suelos, textura ni fertilizaciones, por lo que esas secciones no se incluyen.",
+    "Los lotes 'LAS TIAS|10 sector 2' y 'LA CUCA|3N', 'LA CUCA|4N' se transcribieron tal cual figuran en la planilla.",
+    "Filas con precio 0,00 (clorimuron 75% max sigma) se incluyeron como producto pero sin aporte de costo.",
+    "El campo 'costo' de cada aplicación se calculó sumando la columna '$us totales' de todas las filas (incluida la pulverizada terrestre) del mismo campo/lote/fecha.",
+    "Los productos listados corresponden a la columna 'productos' transcripta literalmente, excluyendo la fila de labor 'PULVERIZADA TERRESTRE'.",
+    "Todas las filas de esta planilla tienen fecha 21/9/2026 o 23/9/2026 (formato DD/MM/AAAA, es decir 21 y 23 de septiembre de 2026)",
+    "Cultivos de esta planilla (maiz, sorgo, girasol) vienen en minúsculas y se normalizaron a mayúsculas",
+    "Lote 'LAS TIAS 9 parcela 3' se transcribió como lote '9 parcela 3'",
+    "Los lotes con valor decimal (2,0 / 1,0 / 6,0 / 8,0 / 5,0 / 3,0) se transcribieron como enteros (2, 1, 6, 8, 5, 3), coincidiendo con la columna 'campo lote'",
+    "Cada aplicación incluye únicamente productos fitosanitarios; la fila 'PULVERIZADA TERRESTRE' es la labor de aplicación (no producto) y se omitió de la lista de productos",
+    "No hay fertilizaciones en esta planilla",
+    "El costo de cada aplicación se calculó como la suma de la columna '$us totales' de todas las filas del lote en esa fecha (incluida la fila de pulverizada terrestre); si se prefiere solo productos, restar el valor de pulverizada",
+    "Esta planilla contiene solo registros de LABORES; no se encontraron datos de rotaciones, suelos ni textura",
+    "Lote 'LA ILUSION 1' aparece en dos filas de cultivo: 'girasol' (minúscula) — normalizado a GIRASOL",
+    "Lote '5,0', '3,0', '4,0', '14,0', '1,0', '2,0', '7,0', '6,0' interpretados como números enteros de lote (5, 3, 4, 14, 1, 2, 7, 6)",
+    "Aplicaciones: se agruparon por fecha+campo+lote+ha; se omiten filas de 'PULVERIZADA TERRESTRE' y 'VOLEADA' como productos (son labores de aplicación) y se usa su precio por ha como parte del costo",
+    "Fertilización L3H lote 4: 'Nitromag z' con dosis 100 y precio 0,00 — costoHa registrado como 0 (precio de planilla); VOLEADA costo 10,00/ha",
+    "La planilla LABORES/REGISTRO no incluye datos de rotaciones, suelos ni texturas: INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos.",
+    "Las filas de L3H|7 aparecen repetidas varias veces con 20 ha (3 bloques idénticos) y un bloque con 22 ha; se deduplicó por fecha+campo+lote+ha, quedando una aplicación de 20 ha y otra de 22 ha.",
+    "Las filas 'VOLEADA' en LOS ABUELOS 8B y 5B no traen producto ni dosis; el producto fertilizante es 'nitromag z' en filas separadas.",
+    "Los lotes L3H|26 sin cabecera y L3H|27 sin cabecera se transcribieron literalmente como figuran en la columna lote.",
+    "Esta sección contiene solo la hoja de labores/registro (aplicaciones). No incluye rotaciones, suelos ni texturas, por lo que esas secciones se omiten.",
+    "La fecha 6/10/2026 se interpretó en formato día/mes/año: 6 de octubre de 2026 → 2026-10-06.",
+    "Filas duplicadas (misma fecha+campo+lote+ha) en L3H lote 7 (3 ha): aparece repetida dos veces en la planilla; se consideró una sola aplicación.",
+    "L3H lote '7 franja maiz' (3 ha) tiene misma fecha/ha/productos que L3H lote 7; se transcribe como lote separado '7 FRANJA MAIZ' porque así figura en la planilla.",
+    "L3H lote 14 (50 ha, maiz): solo aparecen dos productos (RizoSpray EXTREMO y Corrector Secuestrante), sin fila de PULVERIZADA TERRESTRE.",
+    "L3H lote 8, producto Coady. RizoSpray Corrector Secuestrante: dosis ilegible/0,0 en la planilla; se transcribe el producto sin dosis.",
+    "El campo 'costo' de cada aplicación se calculó sumando la columna '$us totales' de todas las filas del lote (incluida la fila PULVERIZADA TERRESTRE cuando existe).",
+    "Planilla de labores/registro parcial (16/38): solo contiene APLICACIONES y FERTILIZACIONES; no hay datos de rotaciones ni suelos en este fragmento.",
+    "Fechas interpretadas como DÍA/MES/AÑO: '6/10/2026' = 2026-10-06, '7/10/2026' = 2026-10-07, '9/10/2026' = 2026-10-09, '2/10/2026' = 2026-10-02.",
+    "Lotes 'L3H 26 cabecera' y 'L3H 27 cabecera' (aplicaciones del 6/10) son distintos de los lotes 'L3H 26' y 'L3H 27' (siembra del 9/10); se transcribieron como lotes separados ('26 cabecera' y '27 cabecera' vs '26' y '27').",
+    "NITROCOMPLEX (170 kg/ha, 0,99 USD/kg) y las semillas DK6962 se registraron como fertilización/insumo de siembra tal como figuran en la planilla; la fila 'SIEMBRA' es labor, no producto.",
+    "No hay fertilizaciones con tipo explícito en la planilla; se usó 'Siembra' para NITROCOMPLEX por estar en el registro de siembra.",
+    "Las filas 'PULVERIZADA TERRESTRE' son costo de labor de aplicación, no producto; el costo se incluyó en el costo total de la aplicación.",
+    "Lote 'LOS ABUELOS 8A': la última fila (Dicamba) es la última de la planilla; el registro parece cortado en este fragmento, por lo que la aplicación puede estar incompleta (faltan Coady, Atrazina u otros productos probablemente en el siguiente fragmento).",
+    "Fechas de esta planilla (2/10/2026, 14/10/2026, 15/10/2026) interpretadas como DD/MM/AAAA → 2026-10-02, 2026-10-14, 2026-10-15",
+    "El lote '4,0' de LOS ABUELOS se transcribió como '4' (lote 4); '2,0', '3,0', '1,0' y '6,0' análogamente como '2', '3', '1', '6'",
+    "Se ignoraron las filas 'PULVERIZADA TERRESTRE' (labor de pulverización, sin producto)",
+    "Los productos de LA CUCA lote 1 y 6, EL 5 y LA MARIA OLIVA no traen costo por ha en columna separada; costo calculado como suma de (dosis × precio) de cada producto por ha, sin incluir pulverización terrestre",
+    "La columna 'total' de la planilla es el total de producto (L o kg) y 'precio' es unitario; 'costo' del JSON = suma dosis × precio de productos por ha (sin pulverizada terrestre)",
+    "En la planilla no hay datos de ROTACIONES, SUELOS ni TEXTURA en este bloque; no se incluyen",
+    "Cultivos en minúscula (maiz, soja, girasol) normalizados a MAYÚSCULAS",
+    "La planilla LABORES/REGISTRO [18/38] solo contiene filas de aplicaciones: no hay datos de rotaciones, suelos, textura ni fertilizaciones, por lo que esas secciones se devuelven vacías.",
+    "Las filas de 'PULVERIZADA TERRESTRE' son la labor de pulverización (sin dosis ni producto): se transcribieron como producto 'PULVERIZADA TERRESTRE' dentro de cada aplicación.",
+    "El lote 'LA CUCA 6' viene con valor '6,0' y se transcribió como lote '6'; igual criterio para los demás lotes numéricos (1,0 → 1, 4,0 → 4, 5,0 → 5, 3,0 → 3, 2,0 → 2).",
+    "Las fechas vienen en formato DÍA/MES/AÑO: 15/10/2026 → 2026-10-15, 9/10/2026 → 2026-10-09, 19/10/2026 → 2026-10-19.",
+    "El lote 'EL ABUELO 1' (19/10/2026) solo tiene la fila de PULVERIZADA TERRESTRE, sin productos aplicados en esta planilla parcial.",
+    "El campo 'costo' de cada aplicación es la suma de los $us totales de todas las filas del lote (incluye la pulverizada terrestre cuando tiene valor).",
+    "La planilla de labores es parcial ([19/38]): solo contiene aplicaciones del 19/10/2026 al 20/10/2026. No hay datos de rotaciones, suelos ni fertilizaciones en esta porción.",
+    "Las fechas de la planilla están en formato DD/MM/AAAA: 19/10/2026 = 2026-10-19 y 20/10/2026 = 2026-10-20.",
+    "Filas 'PULVERIZADA TERRESTRE' (dosis y total vacíos, solo precio y $us totales) tratadas como costo de la labor de pulverizado, no como producto. En EL ABUELO 1 no hay fila de PULVERIZADA TERRESTRE; el costo se calculó solo con los productos.",
+    "Costo de cada aplicación = suma de la columna '$us totales' de todas las filas del mismo grupo fecha+campo+lote (incluida la PULVERIZADA TERRESTRE cuando existe), redondeado a 1 decimal. Los 'productos' listan solo productos químicos/coadyuvantes, sin la labor de pulverizado.",
+    "Aplicación en LOS NIETOS 11 con coadyuvante 'Coady. RizoSpray Corrector Secuestrante x 1 Lt': incluida tal cual.",
+    "La planilla recibida es solo el registro de labores (aplicaciones y siembras/fertilizaciones); no contiene datos de rotaciones, suelos ni textura, por lo que esas secciones quedan vacías.",
+    "Las filas SIEMBRA, PULVERIZADA TERRESTRE e INCORPORADA son costos de labor (no productos) y no se incluyeron como productos de aplicación.",
+    "Las semillas (Sun 3970, syn 3970 cl) no se incluyeron como fertilizaciones ni como productos de aplicación.",
+    "La última fila (LA ILUSION 1, 23/10/2026) solo tiene la labor PULVERIZADA TERRESTRE sin productos; no se generó aplicación para ella.",
+    "En la fila 2-4 D / POWERSPRAY 2,4D y otras, los precios vienen con coma decimal y se transcribieron como números.",
+    "Fila UREA-S NUTRIEN en L3H 2 (21/10/2026) con dosis 128 sin unidad explícita; se transcribió como '128 kg/ha' asumiendo la unidad de las fertilizaciones, verificar.",
+    "Fechas de aplicaciones (9/10/2026 y 23/10/2026) son posteriores a la campaña 25-26 y corresponden a la campaña 26-27; se transcribieron tal cual figuran en la planilla.",
+    "Filas PULVERIZADA TERRESTRE sin dosis: se interpretaron como costo de labor (precio × ha) y se sumaron al costo de la aplicación.",
+    "Costo de cada aplicación = suma de los '$us totales' de todas sus filas (incluida la pulverizada terrestre).",
+    "Planilla sin datos de INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS ni TEXTURA_LOTE: solo contiene labores.",
+    "Producto 'LIGIER PH BIO x LT' y 'Coady. RizoSpray ...' transcriptos literalmente como figuran en la planilla.",
+    "Planilla de LABORES/REGISTRO: no contiene datos de rotaciones, suelos ni textura. Solo se transcriben APLICACIONES y FERTILIZACIONES.",
+    "Todas las fechas de esta planilla (23/10/2026 y 29/10/2026) son posteriores a la campaña 25-26; se transcriben tal cual figuran en la planilla.",
+    "Los lotes '2 N' (LA DORA) se transcribieron literalmente como '2 N'.",
+    "Las filas de siembra (SIEMBRA, semilla syn 3970 cl) no son aplicaciones ni fertilizaciones, no se incluyen. El NITROCOMPLEX (50 kg/ha) en DON ANTONIO 14 se transcribió como fertilización sin tipo específico en la planilla; tipo 'Siembra' asumido por estar en la misma labor de siembra.",
+    "Los lotes DON ANTONIO 14 y DOÑA TERESA 1 solo tienen siembra de girasol (semilla), sin aplicaciones de agroquímicos.",
+    "Los costos de aplicación se transcribieron como suma de $us totales de las filas de la aplicación (incluye la pulverizada terrestre y todos los productos).",
+    "La planilla recibida (LABORES/REGISTRO) solo contiene aplicaciones y fertilizaciones; no incluye ROTACIONES ni ANÁLISIS DE SUELO, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos.",
+    "Las fechas de la planilla (23/10/2026, 27/10/2026, 29/10/2026) se transcribieron como día/mes/año.",
+    "Los productos NITROCOMPLEX se registraron como fertilizaciones; el tipo (arranque/base) no figura en la planilla, se transcribió como 'Siembra' por estar asociada a la labor SIEMBRA del mismo lote, ya que no hay dato explícito: se deja a revisión.",
+    "Las filas SIEMBRA y semilla (syn 3970 cl) no son aplicaciones ni fertilizaciones; no se incluyeron en el JSON.",
+    "Costos en APLICACIONES: se sumaron los $us totales de las filas de la misma aplicación (labor PULVERIZADA TERRESTRE + productos) y se dividió por ha cuando correspondía a costo por ha; revisar si se prefiere otro criterio.",
+    "Lote 13ch de L3H: transcripto tal cual ('13ch'), no se unificó con '13G' por no haber evidencia de que sean el mismo lote.",
+    "Lotes numéricos transcriptos sin decimales (1,0 → '1', 7,0 → '7', 3,0 → '3', 19,0 → '19', 20,0 → '20', 21,0 → '21').",
+    "Las fechas de la planilla (23/10/2026 a 3/11/2026) son posteriores a la campaña 25-26. No hay ninguna planilla de rotaciones, suelos ni texturas en este bloque, por lo que solo se transcriben APLICACIONES.",
+    "Los lotes '11,0', '6,0', '1,0', '4,0', '2,0' vienen con decimal en la planilla; se normalizaron a '11', '6', '1', '4', '2'.",
+    "Las filas 'PULVERIZADA TERRESTRE' son costo de labor sin producto: se incluyeron en el costo pero no en la lista de productos.",
+    "El 'costo' de cada aplicación es la suma de la columna $us totales de todas las filas (labor + productos) de esa fecha/campo/lote. En las filas de productos esa columna es el resultado literal de la planilla (dosis × ha × precio, redondeado), no recalculado por mí.",
+    "Los lotes '13ch' y '10O' se transcribieron tal cual figuran en la planilla.",
+    "Planilla LABORES/REGISTRO: todas las filas tienen fecha 3/11/2026 (interpretada como 3 de noviembre de 2026, formato DÍA/MES/AÑO).",
+    "Esta planilla contiene únicamente aplicaciones (pulverizaciones); no hay datos de rotaciones, suelos ni fertilizaciones, por lo que esas secciones se omiten.",
+    "Lotes con ha pero sin costo en pulverizada/productos en la sección LOS ABUELOS 7B: la columna $us totales está presente; se transcribió el valor literal.",
+    "LOS ABUELOS lote '3O' y lote '3,0' aparecen como lotes distintos; se transcribieron literalmente como '3O' y '3'.",
+    "Lote '3,0' interpretado como lote '3'; lote '4,0' como '4'; lote '10,0' como '10' (el ',0' es artefacto de formato numérico).",
+    "Los lotes 'L3', 'L2' de LA MARIA OLIVA y 'Franja 1' se transcribieron literalmente; el lote 'Franja 1' se normalizó a 'FRANJA 1'.",
+    "Cultivo 'maiz'/'pastura' normalizado a mayúsculas.",
+    "La planilla solo contiene datos de LABORES/REGISTRO (aplicaciones). No hay datos de rotaciones, suelos ni fertilizaciones en este fragmento.",
+    "Fecha 4/11/2026 interpretada como formato DÍA/MES/AÑO (4 de noviembre de 2026) → 2026-11-04.",
+    "Los costos se tomaron de la columna '$us totales' de cada producto, sumados por lote (incluyendo la fila PULVERIZADA TERRESTRE).",
+    "Los cultivos 'soja', 'maiz' y 'verdeo' se normalizaron a mayúsculas.",
+    "Algunas filas de productos no usan costo por hectárea directo; el costo se sumó desde $us totales por lote tal como figura en la planilla.",
+    "Lote 8a de DON ANTONIO: 'a' se mantiene en minúscula tal como figura en la planilla.",
+    "Esta planilla (LABORES/REGISTRO) no contiene datos de rotaciones, suelos ni texturas: solo se transcribieron APLICACIONES y FERTILIZACIONES.",
+    "Las fechas de la planilla vienen en formato DD/MM/AAAA y se convirtieron a YYYY-MM-DD.",
+    "Las filas de SIEMBRA y las de semilla (syn 3970 cl, DM 46E25 SE, DM 47E23 SE, SAUSOR, etc.) no se incluyeron como aplicaciones ni fertilizaciones. SAUSOR figura en lotes de soja y no se pudo clasificar con certeza (se omitió).",
+    "NITROCOMPLEX se transcribió como fertilización tipo 'Siembra'; la dosis figura en la columna de dosis (por ejemplo 69,20) sin unidad explícita, se transcribió como 'kg/ha' por contexto de la columna 'dosis' (verificar).",
+    "Filas con precio 0,00 (coragen en L3H 17) se transcribieron con costo calculado solo de los productos con precio; coragen figura sin precio.",
+    "Lotes numéricos como '5,0', '8,0', '20,0' se normalizaron a '5', '8', '20'.",
+    "Las filas de PULVERIZADA TERRESTRE se consideraron costo de labor y se sumaron al costo de la aplicación junto con los productos.",
+    "Esta planilla de LABORES/REGISTRO solo contiene aplicaciones y siembras; no hay datos de rotaciones, suelos ni fertilizaciones, por lo que esas secciones no se incluyen.",
+    "Las filas 'SIEMBRA' (L3H lotes 19, 20, 21) no son aplicaciones de agroquímicos ni fertilizaciones; se omitieron de APLICACIONES y FERTILIZACIONES. Los productos DM 46E25 SE (semilla) y SAUSOR tampoco se incluyeron.",
+    "L3H lote 21 aparece en dos fechas (5/11/2026 con 63 ha y 8/11/2026 con 32 ha) como siembra; no se incluyó por ser siembra.",
+    "Las fechas de la planilla están en formato DÍA/MES/AÑO; 4/11/2026 = 2026-11-04.",
+    "Las filas de dosis y 'costo' se tomaron de la columna 'precio' ($/ha de la labor) y de la columna '$us totales'. Para el campo 'costo' de cada aplicación se sumó el $us totales de la fila de labor (PULVERIZADA TERRESTRE) y todos los productos de ese lote.",
+    "La planilla LABORES/REGISTRO [29/38] contiene solo aplicaciones (sin rotaciones, suelos ni fertilizaciones); el resto de secciones se devuelve vacío.",
+    "Las filas 'PULVERIZADA TERRESTRE' son labor de aplicación y no un producto: no se incluyeron en el listado de productos.",
+    "Fechas interpretadas como DÍA/MES/AÑO: 4/11/2026 = 2026-11-04 y 11/11/2026 = 2026-11-11.",
+    "Lote 'LA DORA 2 N' transcripto como '2 N' tal como figura en la planilla.",
+    "Lote 'LA DORA 4' (girasol, 67 ha, 11/11/2026) solo tiene la fila de PULVERIZADA TERRESTRE, sin productos en esta planilla (probablemente continúa en la siguiente).",
+    "Cultivos de las aplicaciones (sorgo, maiz, girasol, soja) transcriptos literalmente de la columna 'cultivo'.",
+    "Filas sin costo de producto por ser solo labor de pulverizada: el costo de la aplicación corresponde a la suma de las filas de la planilla ($us totales).",
+    "Fechas interpretadas como DÍA/MES/AÑO (formato argentino): 11/11/2026 → 2026-11-11, 3/9/2026 → 2026-09-03, 6/9/2026 → 2026-09-06, 9/10/2026 → 2026-10-09",
+    "Los lotes con sufijo (LAS TIAS 10 sector 1, L3H 13ch) se transcribieron tal cual figuran en la planilla, sin unificar con otros lotes",
+    "Lote 'L3H 13ch' en minúscula, transcripto tal cual como '13ch'",
+    "La fila 'PULVERIZADA TERRESTRE' es un costo de labor sin principio activo; se omitió de la lista de productos",
+    "Fila 'fipronil' sin precio en LA DORA 4 y LAS TIAS 10; incluida en productos pero sin costo",
+    "Los cultivos en la planilla aparecen en minúscula (girasol, soja); se pasaron a mayúsculas",
+    "No hay fertilizaciones en esta porción de la planilla; todas las filas son aplicaciones",
+    "Aplicaciones con fecha 2026-11-11 y 2026-10-09 son posteriores a la fecha de esta transcripción; se transcribieron literalmente",
+    "Costo calculado como suma de la columna '$us totales' por aplicación (incluye la pulverizada terrestre); las filas sin valor no suman",
+    "La planilla recibida (fragmento 31/38) solo contiene registros de LABORES/aplicaciones; no incluye datos de rotaciones, suelos ni fertilizaciones.",
+    "La fila de L3H lote 21 (9/10/2026) solo tiene el producto Coady. RizoSpray Corrector Secuestrante, sin fila de PULVERIZADA TERRESTRE ni otros productos.",
+    "Los registros de L3H lote 1 (17/11/2026) están cortados en el fragmento: solo aparecen PULVERIZADA TERRESTRE y CONTROLMAX.",
+    "Las fechas se interpretaron como DÍA/MES/AÑO: 9/10/2026 = 2026-10-09 y 17/11/2026 = 2026-11-17.",
+    "El lote 'LOS ABUELOS 3O' y 'L3H 10O' / 'L3H 10E' se transcribieron literalmente como 3O, 10O, 10E.",
+    "El lote '1c sector 1' de EL 5 se transcribió literalmente.",
+    "Los costos de la columna 'precio' corresponden a la labor de pulverizada (6.3) o al precio unitario del producto; el campo 'costo' se transcribió únicamente cuando hubo fila PULVERIZADA TERRESTRE (costo = precio unitario x ha) y no se sumaron productos.",
+    "Las fechas de la planilla (17/11/2026 y 18/11/2026) corresponden al 17 y 18 de noviembre de 2026 (formato DD/MM/AAAA)",
+    "Lote 'DON ANTONIO 11 sector 2' transcripto como lote '11 sector 2' tal cual figura en la planilla",
+    "Filas con producto 'PULVERIZADA TERRESTRE' son costo de labor de pulverizado, no producto; no se incluyeron en la lista de productos",
+    "Producto 'fipronil' en L3H lote 14 tiene precio 0 y total en $us 0; se incluye como producto aplicado pero sin costo",
+    "El costo de cada aplicación se calculó sumando la columna '$us totales' de todas las filas del mismo campo+lote+fecha+orden (incluye la fila de PULVERIZADA TERRESTRE)",
+    "Lote L3H 14 en la planilla tiene dos filas 'POWERSPRAY 2,4D 68%' y 'fipronil' aparte de las demás; se incluyeron todas",
+    "Las fechas de la planilla están en 2026-11 (noviembre 2026), posteriores a la campaña 26-27 inicial; se transcriben tal cual.",
+    "Los lotes con sufijo 'sector' (ej. '11 sector 2', '1c sector 1') se transcriben literalmente como figuran en la planilla.",
+    "La planilla recibida es solo de LABORES/REGISTRO: no incluye datos de rotaciones, suelos ni texturas, por lo que esas secciones van vacías.",
+    "Las filas de SIEMBRA (LA DORA 5, L3H 13ch) no son aplicaciones de fitosanitarios ni fertilizaciones: no se incluyen en APLICACIONES/FERTILIZACIONES.",
+    "Filas 'PULVERIZADA TERRESTRE' son labor de servicio (no producto): se omiten de la lista de productos y su costo se suma al costo de la aplicación.",
+    "Costo por aplicación calculado como precio x dosis por ha (USD/ha) de cada producto sumado más la pulverizada terrestre; ver campo 'costo' (costo total en USD por ha).",
+    "Esta planilla (LABORES/REGISTRO) no contiene datos de rotaciones, suelos ni textura; solo aplicaciones.",
+    "Aplicación L3H lote 24 (24/11/2026): la planilla muestra solo PULVERIZADA TERRESTRE y CONTROLMAX; puede estar cortada al final del fragmento.",
+    "Las fechas de la planilla (23/11/2026 y 24/11/2026) son futuras respecto a la campaña 25-26; se transcribieron tal cual.",
+    "El producto fipronil en LA ADORACION figura con precio 0 en la planilla (costo $us 0); el costo de esas aplicaciones solo refleja la pulverización aérea y el aceite metilado.",
+    "Hay filas con valores de dosis repetidos con distinto formato (0,2 / 0,20 / 0,200); se tomó el mismo valor numérico.",
+    "Planilla LABORES/REGISTRO: solo contiene aplicaciones; no hay datos de rotaciones, suelos ni fertilizaciones en este fragmento.",
+    "La fila de L3H 24 (24/11/2026) incluye coadyuvantes (RizoSpray) con dosis y costos propios; se incluyeron como productos de la aplicación.",
+    "Las filas 'PULVERIZADA TERRESTRE' son servicio de labor (sin dosis); se transcriben como producto por ser parte del costo de la aplicación.",
+    "Las aplicaciones del 1/12/2026 en LA ILUSION 2, LA ILUSION 3, DOÑA TERESA 5, DON ANTONIO 14, DOÑA TERESA 1, DOÑA TERESA 3, LA ILUSION 1, LA ILUSION 6, LA ILUSION 7, DOÑA TERESA 8 y DON ANTONIO 4 tienen el cultivo en minúscula en la planilla (normalizado a mayúsculas).",
+    "La fila de DON ANTONIO 4 con S-METOLACLORO es la última del fragmento; el fragmento parece cortado (es posible que continúe en la siguiente parte).",
+    "La planilla recibida solo contiene la hoja LABORES/REGISTRO; no se recibieron rotaciones, suelos ni texturas, por lo que esas secciones quedan vacías.",
+    "Las filas de PULVERIZADA TERRESTRE no tienen producto; se registraron como aplicación con costo de labor y sin producto asociado.",
+    "El costo de cada aplicación se transcribió como suma de la columna '$us totales' de todas las filas de ese lote en esa fecha (incluye la labor terrestre); los valores están redondeados a 1 decimal.",
+    "Las fechas están en formato DÍA/MES/AÑO: 1/12/2026 = 2026-12-01; 24/11/2026 = 2026-11-24.",
+    "No se incluyeron las columnas 'orden', 'principio activo' ni 'HRAC' en el JSON por no estar contempladas en el formato de salida.",
+    "Esta planilla solo contiene registro de labores (aplicaciones); no hay datos de rotaciones, suelos ni fertilizaciones, por lo que esas secciones no se incluyen.",
+    "Las fechas están en 24/11/2026 (día/mes/año), transcriptas como 2026-11-24.",
+    "LOS NIETOS|10 solo tiene una fila de fipronil (sin pulverizada ni otros productos), transcripta tal cual.",
+    "Hay filas de fipronil duplicadas dentro de EL TORELLO|6 y DON RAMON|6 (misma fecha, campo, lote y ha, dos filas de fipronil idénticas); se transcribió una sola vez por el criterio de dedup.",
+    "LA CARLOTA|1 solo tiene la fila de PULVERIZADA TERRESTRE, sin productos aplicados, transcripta tal cual.",
+    "El campo 'costo' se tomó como la suma de la columna '$us totales' de todas las filas del mismo lote (incluida la pulverizada terrestre).",
+    "La planilla recibida contiene solo la hoja LABORES/REGISTRO; no se recibieron planillas de ROTACIONES ni de SUELOS, por lo que INV_26, PLAN_2627, CULT_2526, RINDE_2526, HISTORICO_ROTACION, SUELOS y TEXTURA_LOTE quedan vacíos.",
+    "Todas las filas tienen fecha 24/11/2026 (leída como día/mes/año → 2026-11-24).",
+    "Las filas con producto 'PULVERIZADA TERRESTRE' son labor de aplicación (servicio) con costo, no un producto; se omitió de la lista de productos y su costo no se sumó al costo de producto.",
+    "Los costos de cada aplicación se tomaron como la suma de los '$us totales' de los productos de cada lote (sin incluir la pulverizada terrestre).",
+    "Las FERTILIZACIONES no se informan: ningún producto de esta planilla es un fertilizante.",
+    "Las filas de Coady RizoSpray (Corrector Secuestrante / EXTREMO) son coadyuvantes y se incluyeron como productos de la aplicación.",
+    "Cultivo de EL TORELLO 7 viene en minúscula ('maiz'), EL TORELLO 1 'girasol', DON MARCELINO 6 y 4 'pastura'; se normalizaron a mayúsculas.",
+    "Los productos con precio y dosis sin unidad (ej. dosis 0,35 / 2,5 / 0,02) se transcriben tal cual vienen en la planilla.",
+    "APLICACIONES: labor separada de la lista de productos en 118 registro(s)"
   ],
   "INV_26": {
     "L3H|4": "TRIGO",
@@ -3472,7 +3485,7 @@
       "lote": "2",
       "ha": 50,
       "cultivo": "MAIZ",
-      "costo": 1376.1,
+      "costo": 1675.9,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "FLUROXIPIR 48 SIGMA x 5 Lts",
@@ -3503,7 +3516,7 @@
       "lote": "5",
       "ha": 13,
       "cultivo": "MAIZ",
-      "costo": 508,
+      "costo": 507.9,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -3634,10 +3647,10 @@
       "lote": "4",
       "ha": 20,
       "cultivo": "MAIZ",
-      "costo": 391.9,
+      "costo": 251,
       "productos": [
         "ATRAZINA GESAPRIM 90 x 10 KG",
-        "fipronil",
+        "FIPRONIL",
         "ACEITE METILADO ROCIO x 3 LT",
         "LIGIER PH BIO x LT"
       ]
@@ -3654,10 +3667,11 @@
         "2-4 D 97 SIGMA x 20 LT",
         "S-METOLACLORO STRIM x 20 LT",
         "ATRAZINA GESAPRIM 90 x 10 KG",
-        "fipronil",
+        "FIPRONIL",
         "ACEITE METILADO ROCIO x 3 LT",
         "LIGIER PH BIO x LT"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-11-24",
@@ -3677,11 +3691,363 @@
       "lote": "24",
       "ha": 50,
       "cultivo": "SORGO",
-      "costo": 582.2,
+      "costo": 581.8,
       "productos": [
         "POWERSPRAY 2,4D 68%",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "8",
+      "ha": 49,
+      "cultivo": "SORGO",
+      "costo": 1058.7,
+      "productos": [
+        "MAYORAL x 5 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "FIPRONIL"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "5",
+      "ha": 27,
+      "cultivo": "SORGO",
+      "costo": 583.4,
+      "productos": [
+        "MAYORAL x 5 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "FIPRONIL"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "3",
+      "ha": 37,
+      "cultivo": "SORGO",
+      "costo": 799.4,
+      "productos": [
+        "MAYORAL x 5 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "FIPRONIL"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "4",
+      "ha": 5,
+      "cultivo": "SORGO",
+      "costo": 108.1,
+      "productos": [
+        "MAYORAL x 5 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "FIPRONIL"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "9",
+      "ha": 15,
+      "cultivo": "SORGO",
+      "costo": 324,
+      "productos": [
+        "MAYORAL x 5 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "FIPRONIL"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL ABUELO",
+      "lote": "1",
+      "ha": 42,
+      "cultivo": "GIRASOL",
+      "costo": 981.1,
+      "productos": [
+        "Cletodim 24 % x 20 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "Haloxifop 54% x 5 Lt"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL ABUELO",
+      "lote": "3",
+      "ha": 35,
+      "cultivo": "GIRASOL",
+      "costo": 817.6,
+      "productos": [
+        "Cletodim 24 % x 20 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "Haloxifop 54% x 5 Lt"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "11",
+      "ha": 60,
+      "cultivo": "GIRASOL",
+      "costo": 1401.6,
+      "productos": [
+        "Cletodim 24 % x 20 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "Haloxifop 54% x 5 Lt"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "5",
+      "ha": 52,
+      "cultivo": "MAIZ",
+      "costo": 1730.2,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "RizoSpray Corrector Secuestrante x 1 Lt",
+        "RizoSpray EXTREMO x 10 Lt",
+        "FIPRONIL"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "10",
+      "ha": 20,
+      "cultivo": "MAIZ",
+      "costo": 633.7,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "RizoSpray Corrector Secuestrante x 1 Lt",
+        "RizoSpray EXTREMO x 10 Lt"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "10",
+      "ha": 20,
+      "cultivo": "MAIZ",
+      "costo": 31.6,
+      "productos": [
+        "fipronil"
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "1",
+      "ha": 28,
+      "cultivo": "MAIZ",
+      "costo": 935.6,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "5",
+      "ha": 27,
+      "cultivo": "MAIZ",
+      "costo": 902.7,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "6",
+      "ha": 26,
+      "cultivo": "MAIZ",
+      "costo": 862.3,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "DON RAMON",
+      "lote": "6",
+      "ha": 60,
+      "cultivo": "MAIZ",
+      "costo": 1989.4,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "6",
+      "ha": 15,
+      "cultivo": "MAIZ",
+      "costo": 663.9,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg",
+        "Fluroxipir 48%"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "2",
+      "ha": 15,
+      "cultivo": "MAIZ",
+      "costo": 663.9,
+      "productos": [
+        "CONTROLMAX",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg",
+        "Fluroxipir 48%"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "6",
+      "ha": 50,
+      "cultivo": "MAIZ",
+      "costo": 3695,
+      "productos": [
+        "ADENGO",
+        "Atrazina 90 % solida x 15 kg",
+        "CONTROLMAX",
+        "fipronil",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LA CARLOTA",
+      "lote": "1",
+      "ha": 45,
+      "cultivo": "MAIZ",
+      "costo": 283.5,
+      "productos": [],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LA CARLOTA",
+      "lote": "1",
+      "ha": 45,
+      "cultivo": "MAIZ",
+      "costo": 3041.8,
+      "productos": [
+        "ADENGO",
+        "Atrazina 90 % solida x 15 kg",
+        "CONTROLMAX",
+        "fipronil",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "7",
+      "ha": 28,
+      "cultivo": "MAIZ",
+      "costo": 485,
+      "productos": [
+        "Paraquat 27.6% x 20 Lt",
+        "POWERSPRAY 2,4D 68%",
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "1",
+      "ha": 88,
+      "cultivo": "GIRASOL",
+      "costo": 1120.8,
+      "productos": [
+        "Herb. Cletodim 24 % x 20 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "DON MARCELINO",
+      "lote": "6",
+      "ha": 22,
+      "cultivo": "PASTURA",
+      "costo": 119.2,
+      "productos": [
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "DON MARCELINO",
+      "lote": "4",
+      "ha": 22,
+      "cultivo": "PASTURA",
+      "costo": 119.2,
+      "productos": [
+        "fipronil",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -3690,7 +4056,7 @@
       "lote": "3N",
       "ha": 85,
       "cultivo": "GIRASOL",
-      "costo": 1884.6,
+      "costo": 22.7,
       "productos": [
         "CLEARSOL DF P/ 12 HAS",
         "Coady. RizoSpray EXTREMO x 10 Lt"
@@ -3703,7 +4069,7 @@
       "lote": "6",
       "ha": 65,
       "cultivo": "GIRASOL",
-      "costo": 1441.1,
+      "costo": 22.2,
       "productos": [
         "CLEARSOL DF P/ 12 HAS",
         "Coady. RizoSpray EXTREMO x 10 Lt"
@@ -3716,7 +4082,7 @@
       "lote": "1",
       "ha": 107,
       "cultivo": "SOJA",
-      "costo": 2023.3,
+      "costo": 15.1,
       "productos": [
         "Herb. Cletodim 24 % x 20 Lt",
         "Haloxifop 54% x 5 Lt",
@@ -3730,7 +4096,7 @@
       "lote": "4N",
       "ha": 75,
       "cultivo": "MAIZ",
-      "costo": 2662.7,
+      "costo": 41.1,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -3745,7 +4111,7 @@
       "lote": "5",
       "ha": 21,
       "cultivo": "GIRASOL",
-      "costo": 399.8,
+      "costo": 19.2,
       "productos": [
         "Herb. Cletodim 24 % x 20 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
@@ -3758,7 +4124,7 @@
       "lote": "7",
       "ha": 30,
       "cultivo": "MAIZ",
-      "costo": 1326.4,
+      "costo": 72.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -3776,7 +4142,7 @@
       "lote": "8",
       "ha": 25,
       "cultivo": "MAIZ",
-      "costo": 991.3,
+      "costo": 72.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -3795,7 +4161,7 @@
       "cultivo": "MAIZ",
       "costo": 105.6,
       "productos": [
-        "S-Metolaclor x Lt"
+        "S-Metolaclor"
       ]
     },
     {
@@ -3804,7 +4170,7 @@
       "lote": "3",
       "ha": 23,
       "cultivo": "MAIZ",
-      "costo": 1008.4,
+      "costo": 1008.2,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -3822,7 +4188,7 @@
       "lote": "1",
       "ha": 14,
       "cultivo": "MAIZ",
-      "costo": 614.2,
+      "costo": 614.5,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -3948,7 +4314,7 @@
       "lote": "3",
       "ha": 54,
       "cultivo": "MAIZ",
-      "costo": 2369,
+      "costo": 2369.2,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -3966,6 +4332,7 @@
       "lote": "3O",
       "ha": 21,
       "cultivo": "MAIZ",
+      "costo": 132.3,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -3984,9 +4351,9 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "DICAMBA 70.8% DURANOR AVANCE",
-        "RIZOSPRAY EXTREMO",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -3997,8 +4364,8 @@
       "cultivo": "GIRASOL",
       "costo": 970.8,
       "productos": [
-        "CLETODIM 24%",
-        "RIZOSPRAY EXTREMO"
+        "Herb. Cletodim 24 % x 20 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -4009,9 +4376,9 @@
       "cultivo": "SORGO",
       "costo": 250.6,
       "productos": [
-        "PARAQUAT SIGMA",
-        "2-4 D 97 SIGMA",
-        "ACEITE METILADO ROCIO"
+        "PARAQUAT SIGMA x 20 LT",
+        "2-4 D 97 SIGMA x 20 LT",
+        "ACEITE METILADO ROCIO x 3 LT"
       ]
     },
     {
@@ -4020,11 +4387,11 @@
       "lote": "8a",
       "ha": 7.5,
       "cultivo": "SORGO",
-      "costo": 125.2,
+      "costo": 125.4,
       "productos": [
-        "PARAQUAT SIGMA",
-        "2-4 D 97 SIGMA",
-        "ACEITE METILADO ROCIO"
+        "PARAQUAT SIGMA x 20 LT",
+        "2-4 D 97 SIGMA x 20 LT",
+        "ACEITE METILADO ROCIO x 3 LT"
       ]
     },
     {
@@ -4035,9 +4402,9 @@
       "cultivo": "SORGO",
       "costo": 259,
       "productos": [
-        "PARAQUAT SIGMA",
-        "2-4 D 97 SIGMA",
-        "ACEITE METILADO ROCIO"
+        "PARAQUAT SIGMA x 20 LT",
+        "2-4 D 97 SIGMA x 20 LT",
+        "ACEITE METILADO ROCIO x 3 LT"
       ]
     },
     {
@@ -4057,7 +4424,7 @@
       "lote": "11 sector 2",
       "ha": 7,
       "cultivo": "MAIZ",
-      "costo": 80.8,
+      "costo": 29.7,
       "productos": [
         "2-4 D 97 SIGMA x 20 LT",
         "DICAMBA SIGMA x 10 LT",
@@ -4071,7 +4438,7 @@
       "lote": "10",
       "ha": 10,
       "cultivo": "MAIZ",
-      "costo": 320.1,
+      "costo": 32.2,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -4087,7 +4454,7 @@
       "lote": "1c sector 1",
       "ha": 33,
       "cultivo": "MAIZ",
-      "costo": 1315.3,
+      "costo": 43.2,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4104,6 +4471,7 @@
       "lote": "1c sector 1",
       "ha": 32,
       "cultivo": "MAIZ",
+      "costo": 201.6,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4118,6 +4486,7 @@
       "lote": "29",
       "ha": 28,
       "cultivo": "MAIZ",
+      "costo": 176.4,
       "productos": [
         "CONTROLMAX",
         "ADENGO X 5 LT",
@@ -4132,6 +4501,7 @@
       "lote": "11",
       "ha": 32,
       "cultivo": "MAIZ",
+      "costo": 201.6,
       "productos": [
         "CONTROLMAX",
         "ADENGO X 5 LT",
@@ -4146,6 +4516,7 @@
       "lote": "10O",
       "ha": 30,
       "cultivo": "MAIZ",
+      "costo": 189,
       "productos": [
         "CONTROLMAX",
         "ADENGO X 5 LT",
@@ -4160,6 +4531,7 @@
       "lote": "10E",
       "ha": 60,
       "cultivo": "MAIZ",
+      "costo": 378,
       "productos": [
         "CONTROLMAX",
         "ADENGO X 5 LT",
@@ -4174,6 +4546,7 @@
       "lote": "8",
       "ha": 28,
       "cultivo": "MAIZ",
+      "costo": 176.4,
       "productos": [
         "CONTROLMAX",
         "ADENGO X 5 LT",
@@ -4188,6 +4561,7 @@
       "lote": "6",
       "ha": 68,
       "cultivo": "MAIZ",
+      "costo": 428.4,
       "productos": [
         "CONTROLMAX",
         "ADENGO X 5 LT",
@@ -4202,6 +4576,7 @@
       "lote": "1",
       "ha": 60,
       "cultivo": "MAIZ",
+      "costo": 378,
       "productos": [
         "CONTROLMAX"
       ]
@@ -4214,10 +4589,10 @@
       "cultivo": "MAIZ",
       "costo": 2528.7,
       "productos": [
-        "ADENGO",
-        "ATRAZINA 90% SOLIDA",
-        "RIZOSPRAY EXTREMO",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE"
+        "ADENGO X 5 LT",
+        "Atrazina 90 % solida x 15 kg",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -4226,15 +4601,15 @@
       "lote": "14",
       "ha": 50,
       "cultivo": "MAIZ",
-      "costo": 3361.7,
+      "costo": 3361.4,
       "productos": [
         "CONTROLMAX",
-        "ADENGO",
-        "ATRAZINA 90% SOLIDA",
-        "RIZOSPRAY EXTREMO",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE",
+        "ADENGO X 5 LT",
+        "Atrazina 90 % solida x 15 kg",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "POWERSPRAY 2,4D 68%",
-        "FIPRONIL"
+        "fipronil"
       ]
     },
     {
@@ -4246,9 +4621,9 @@
       "costo": 3187.3,
       "productos": [
         "CONTROLMAX",
-        "CARFENTRAZONE",
-        "RIZOSPRAY EXTREMO",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE"
+        "Carfentrazonex 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -4259,8 +4634,8 @@
       "cultivo": "GIRASOL",
       "costo": 1175.1,
       "productos": [
-        "CLEARSOL DF",
-        "RIZOSPRAY EXTREMO"
+        "CLEARSOL DF P/ 12 HAS",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -4271,8 +4646,8 @@
       "cultivo": "GIRASOL",
       "costo": 894.7,
       "productos": [
-        "CLETODIM 24%",
-        "RIZOSPRAY EXTREMO"
+        "Herb. Cletodim 24 % x 20 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -4283,8 +4658,8 @@
       "cultivo": "GIRASOL",
       "costo": 666.3,
       "productos": [
-        "CLETODIM 24%",
-        "RIZOSPRAY EXTREMO"
+        "Herb. Cletodim 24 % x 20 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -4296,7 +4671,7 @@
       "costo": 2183.6,
       "productos": [
         "ADENGO",
-        "ATRAZINA 90% SOLIDA"
+        "Atrazina 90 % solida x 15 kg"
       ]
     },
     {
@@ -4308,7 +4683,7 @@
       "costo": 2060,
       "productos": [
         "ADENGO",
-        "ATRAZINA 90% SOLIDA"
+        "Atrazina 90 % solida x 15 kg"
       ]
     },
     {
@@ -4372,12 +4747,12 @@
       "lote": "4",
       "ha": 67,
       "cultivo": "GIRASOL",
-      "costo": 1262.99,
+      "costo": 1263,
       "productos": [
-        "AMPLIGO",
-        "CLETODIM 24%",
-        "FIPRONIL",
-        "ACEITE METILADO ROCIO"
+        "AMPLIGO x LT",
+        "Herb. Cletodim 24 % x 20 Lt",
+        "fipronil",
+        "ACEITE METILADO ROCIO x 3 LT"
       ]
     },
     {
@@ -4386,11 +4761,11 @@
       "lote": "10",
       "ha": 63,
       "cultivo": "GIRASOL",
-      "costo": 1024.4,
+      "costo": 1423.4,
       "productos": [
-        "AMPLIGO",
-        "FIPRONIL",
-        "ACEITE METILADO ROCIO"
+        "fipronil",
+        "AMPLIGO x LT",
+        "ACEITE METILADO ROCIO x 3 LT"
       ]
     },
     {
@@ -4402,11 +4777,11 @@
       "costo": 1893.2,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "2-4 D 97 SIGMA",
-        "ACEITE METILADO ROCIO",
-        "SULFENTRAZONE 50%",
-        "S-METOLACLOR",
-        "LIGIER PH BIO"
+        "2-4 D 97 SIGMA x 20 LT",
+        "ACEITE METILADO ROCIO x 3 LT",
+        "Sulfentrazone 50 % x 5 Lt",
+        "S-Metolaclor x Lt",
+        "LIGIER PH BIO x LT"
       ]
     },
     {
@@ -4418,11 +4793,11 @@
       "costo": 2231.2,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "2-4 D 97 SIGMA",
-        "ACEITE METILADO ROCIO",
-        "SULFENTRAZONE 50%",
-        "S-METOLACLOR",
-        "LIGIER PH BIO"
+        "2-4 D 97 SIGMA x 20 LT",
+        "ACEITE METILADO ROCIO x 3 LT",
+        "Sulfentrazone 50 % x 5 Lt",
+        "S-Metolaclor x Lt",
+        "LIGIER PH BIO x LT"
       ]
     },
     {
@@ -4435,8 +4810,7 @@
       "productos": [
         "coragen (Clorantraniliprol)",
         "LAMBDA 25 KARATE ZEON x 1 LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-11-05",
@@ -4448,8 +4822,7 @@
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-11-04",
@@ -4457,7 +4830,7 @@
       "lote": "2",
       "ha": 54,
       "cultivo": "SOJA",
-      "costo": 2790.3,
+      "costo": 2790,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4504,7 +4877,7 @@
       "lote": "3",
       "ha": 54,
       "cultivo": "MAIZ",
-      "costo": 1197.9,
+      "costo": 1189.9,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -4529,7 +4902,7 @@
     {
       "fecha": "2026-11-04",
       "campo": "DON ANTONIO",
-      "lote": "8A",
+      "lote": "8a",
       "ha": 7.5,
       "cultivo": "VERDEO",
       "costo": 246.4,
@@ -4601,7 +4974,7 @@
       "lote": "5",
       "ha": 13,
       "cultivo": "VERDEO",
-      "costo": 345.1,
+      "costo": 344.6,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4623,8 +4996,7 @@
         "Dicamba 70.8 % Duranor Avance x Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-11-04",
@@ -4632,7 +5004,7 @@
       "lote": "7",
       "ha": 28,
       "cultivo": "MAIZ",
-      "costo": 913,
+      "costo": 1314.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4647,7 +5019,7 @@
       "lote": "4",
       "ha": 7,
       "cultivo": "MAIZ",
-      "costo": 228.4,
+      "costo": 328.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4677,7 +5049,7 @@
       "lote": "1",
       "ha": 28,
       "cultivo": "MAIZ",
-      "costo": 913,
+      "costo": 1314.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4855,13 +5227,13 @@
       "lote": "2",
       "ha": 42,
       "cultivo": "MAIZ",
-      "costo": 1495.5,
+      "costo": 1495.6,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "DICAMBA 70.8% DURANOR AVANCE X LT",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -4870,7 +5242,7 @@
       "lote": "3O",
       "ha": 21,
       "cultivo": "MAIZ",
-      "costo": 132.3,
+      "costo": 702.8,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4885,7 +5257,7 @@
       "lote": "3",
       "ha": 39,
       "cultivo": "MAIZ",
-      "costo": 245.7,
+      "costo": 1388.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4900,7 +5272,7 @@
       "lote": "4",
       "ha": 11,
       "cultivo": "MAIZ",
-      "costo": 69.3,
+      "costo": 341.2,
       "productos": [
         "Herb. Cletodim 24 % x 20 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt",
@@ -4914,7 +5286,7 @@
       "lote": "10",
       "ha": 43,
       "cultivo": "MAIZ",
-      "costo": 270.9,
+      "costo": 921.9,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -4928,7 +5300,7 @@
       "lote": "8A",
       "ha": 22,
       "cultivo": "MAIZ",
-      "costo": 138.6,
+      "costo": 471.8,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -4941,14 +5313,14 @@
       "campo": "LOS ABUELOS",
       "lote": "7B",
       "ha": 32,
-      "costo": 201.6,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
         "Sulfentrazone 50 % x 5 Lt",
         "S-Metolaclor x Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ]
+      ],
+      "costo": 1005.4
     },
     {
       "fecha": "2026-11-03",
@@ -4956,7 +5328,7 @@
       "lote": "4",
       "ha": 32,
       "cultivo": "PASTURA",
-      "costo": 201.6,
+      "costo": 1196.9,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4971,7 +5343,7 @@
       "lote": "L3",
       "ha": 15,
       "cultivo": "MAIZ",
-      "costo": 94.5,
+      "costo": 506,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -4986,7 +5358,7 @@
       "lote": "L2",
       "ha": 10,
       "cultivo": "MAIZ",
-      "costo": 63,
+      "costo": 338.1,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5001,7 +5373,7 @@
       "lote": "FRANJA 1",
       "ha": 33,
       "cultivo": "MAIZ",
-      "costo": 207.9,
+      "costo": 667.8,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -5016,10 +5388,10 @@
       "cultivo": "SOJA",
       "costo": 738.8,
       "productos": [
-        "PARAQUAT 27.6% X 20 LT",
-        "SULFENTRAZONE 50% X 5 LT",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "S-METOLACLOR X LT"
+        "Paraquat 27.6% x 20 Lt",
+        "Sulfentrazone 50 % x 5 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "S-Metolaclor x Lt"
       ]
     },
     {
@@ -5030,10 +5402,10 @@
       "cultivo": "SOJA",
       "costo": 852.5,
       "productos": [
-        "PARAQUAT 27.6% X 20 LT",
-        "SULFENTRAZONE 50% X 5 LT",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "S-METOLACLOR X LT"
+        "Paraquat 27.6% x 20 Lt",
+        "Sulfentrazone 50 % x 5 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "S-Metolaclor x Lt"
       ]
     },
     {
@@ -5044,10 +5416,10 @@
       "cultivo": "SOJA",
       "costo": 653.5,
       "productos": [
-        "PARAQUAT 27.6% X 20 LT",
-        "SULFENTRAZONE 50% X 5 LT",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "S-METOLACLOR X LT"
+        "Paraquat 27.6% x 20 Lt",
+        "Sulfentrazone 50 % x 5 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "S-Metolaclor x Lt"
       ]
     },
     {
@@ -5056,12 +5428,12 @@
       "lote": "1",
       "ha": 107,
       "cultivo": "SOJA",
-      "costo": 2678.7,
+      "costo": 2608.8,
       "productos": [
         "CONTROLMAX",
-        "SULFENTRAZONE 50% X 5 LT",
-        "S-METOLACLOR X LT",
-        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
+        "Sulfentrazone 50 % x 5 Lt",
+        "S-Metolaclor x Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -5070,12 +5442,12 @@
       "lote": "6",
       "ha": 65,
       "cultivo": "GIRASOL",
-      "costo": 1773.9,
+      "costo": 1764.9,
       "productos": [
-        "PARAQUAT 27.6% X 20 LT",
-        "S-METOLACLOR X LT",
-        "FLUROCLORIDONA 25%",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT"
+        "Paraquat 27.6% x 20 Lt",
+        "S-Metolaclor x Lt",
+        "Flurocloridona 25 %",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -5087,11 +5459,11 @@
       "costo": 2243.4,
       "productos": [
         "CONTROLMAX",
-        "SULFENTRAZONE 50% X 5 LT",
-        "AMPLIGO X LT",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "S-METOLACLOR X LT",
-        "FLUROCLORIDONA 25%"
+        "Sulfentrazone 50 % x 5 Lt",
+        "AMPLIGO x LT",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "S-Metolaclor x Lt",
+        "Flurocloridona 25 %"
       ]
     },
     {
@@ -5100,7 +5472,7 @@
       "lote": "14",
       "ha": 8,
       "cultivo": "GIRASOL",
-      "costo": 301.7,
+      "costo": 50.4,
       "productos": [
         "PARAQUAT SIGMA x 20 LT",
         "2-4 D 97 SIGMA x 20 LT",
@@ -5117,7 +5489,7 @@
       "lote": "1",
       "ha": 18,
       "cultivo": "GIRASOL",
-      "costo": 678.8,
+      "costo": 113.4,
       "productos": [
         "PARAQUAT SIGMA x 20 LT",
         "2-4 D 97 SIGMA x 20 LT",
@@ -5134,16 +5506,7 @@
       "lote": "1",
       "ha": 50,
       "cultivo": "GIRASOL",
-      "costo": 315,
-      "productos": []
-    },
-    {
-      "fecha": "2026-10-23",
-      "campo": "LA ILUSION",
-      "lote": "1",
-      "ha": 50,
-      "cultivo": "GIRASOL",
-      "costo": 1722.2,
+      "costo": 1721.2,
       "productos": [
         "GLIFOSATO GRANULADO MAX SIGMA x 15 Kg",
         "2-4 D 97 SIGMA x 20 LT",
@@ -5193,7 +5556,7 @@
       "lote": "4",
       "ha": 67,
       "cultivo": "GIRASOL",
-      "costo": 1357.4,
+      "costo": 957.1,
       "productos": [
         "S-METOLACLOR",
         "FLUROCLORIDONA RAINBOW",
@@ -5213,7 +5576,8 @@
         "ACEITE METILADO ROCIO",
         "LIGIER PH BIO",
         "CLORIMURON 75% MAX SIGMA"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5228,7 +5592,8 @@
         "ACEITE METILADO ROCIO",
         "LIGIER PH BIO",
         "CLORIMURON 75% MAX SIGMA"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5236,7 +5601,7 @@
       "lote": "1",
       "ha": 65,
       "cultivo": "MAIZ",
-      "costo": 2151.1,
+      "costo": 2251.1,
       "productos": [
         "GLIFOSATO GRANULADO MAX SIGMA",
         "2-4 D 97 SIGMA",
@@ -5244,7 +5609,8 @@
         "ACEITE METILADO ROCIO",
         "LIGIER PH BIO",
         "ATRAZINA GESAPRIM 90"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5260,7 +5626,8 @@
         "ACEITE METILADO ROCIO",
         "LIGIER PH BIO",
         "ATRAZINA GESAPRIM 90"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5277,7 +5644,8 @@
         "S-METOLACLOR",
         "FLUROCLORIDONA RAINBOW",
         "SULFENTRAZONE CAPAZ"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5293,7 +5661,8 @@
         "ACEITE METILADO ROCIO",
         "LIGIER PH BIO",
         "ATRAZINA GESAPRIM 90%"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5308,7 +5677,8 @@
         "DICAMBA SIGMA",
         "ACEITE METILADO ROCIO",
         "LIGIER PH BIO"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-23",
@@ -5379,7 +5749,7 @@
       "lote": "21",
       "ha": 95,
       "cultivo": "SOJA",
-      "costo": 2984.1,
+      "costo": 2984.6,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -5394,7 +5764,7 @@
       "lote": "13ch",
       "ha": 16,
       "cultivo": "SOJA",
-      "costo": 605.1,
+      "costo": 605.3,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5406,14 +5776,14 @@
     {
       "fecha": "2026-10-23",
       "campo": "L3H",
-      "lote": "13CH",
+      "lote": "13ch",
       "ha": 16,
       "cultivo": "SOJA",
       "costo": 205.3,
       "productos": [
-        "CLORIMURON 75% MAX SIGMA",
-        "SULFENTRAZONE 50% X 5 LT",
-        "S-METOLACLOR X LT"
+        "clorimuron 75% max sigma",
+        "Sulfentrazone 50 % x 5 Lt",
+        "S-Metolaclor x Lt"
       ]
     },
     {
@@ -5422,14 +5792,14 @@
       "lote": "11",
       "ha": 32,
       "cultivo": "MAIZ",
-      "costo": 1185.1,
+      "costo": 1185.7,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "DICAMBA 70.8% DURANOR AVANCE X LT",
-        "ATRAZINA 90% SOLIDA X 15 KG",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Atrazina 90 % solida x 15 kg",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -5442,10 +5812,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "DICAMBA 70.8% DURANOR AVANCE X LT",
-        "ATRAZINA 90% SOLIDA X 15 KG",
-        "COADY. RIZOSPRAY EXTREMO X 10 LT",
-        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Atrazina 90 % solida x 15 kg",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -5570,7 +5940,7 @@
       "lote": "3",
       "ha": 37,
       "cultivo": "SORGO",
-      "costo": 317.4,
+      "costo": 0,
       "productos": [
         "Dicamba 70.8 % Duranor Avance x Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt",
@@ -5583,7 +5953,7 @@
       "lote": "1",
       "ha": 42,
       "cultivo": "GIRASOL",
-      "costo": 638.4,
+      "costo": 264.6,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%"
@@ -5595,7 +5965,7 @@
       "lote": "3",
       "ha": 35,
       "cultivo": "GIRASOL",
-      "costo": 532,
+      "costo": 220.5,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%"
@@ -5607,7 +5977,7 @@
       "lote": "1",
       "ha": 88,
       "cultivo": "GIRASOL",
-      "costo": 4912.9,
+      "costo": 4912.4,
       "productos": [
         "CONTROLMAX",
         "Fluroxipir 48%",
@@ -5616,7 +5986,8 @@
         "S-Metolaclor x Lt",
         "Flurocloridona 25 %",
         "Sulfentrazone 50 % x 5 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-19",
@@ -5631,7 +6002,8 @@
         "Dicamba 70.8 % Duranor Avance x Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-19",
@@ -5640,7 +6012,8 @@
       "ha": 42,
       "cultivo": "GIRASOL",
       "costo": 264.6,
-      "productos": []
+      "productos": [],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-19",
@@ -5664,7 +6037,7 @@
       "lote": "3",
       "ha": 35,
       "cultivo": "GIRASOL",
-      "costo": 1697.2,
+      "costo": 1698.2,
       "productos": [
         "CONTROLMAX",
         "Fluroxipir 48%",
@@ -5696,7 +6069,7 @@
       "lote": "1",
       "ha": 107,
       "cultivo": "SOJA",
-      "costo": 2229.5,
+      "costo": 15.77,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -5709,7 +6082,7 @@
       "lote": "6",
       "ha": 65,
       "cultivo": "GIRASOL",
-      "costo": 2228.9,
+      "costo": 28.1,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5742,7 +6115,8 @@
         "Flurocloridona 25 %",
         "S-Metolaclor x Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-15",
@@ -5755,7 +6129,8 @@
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-14",
@@ -5763,7 +6138,7 @@
       "lote": "FRANJA 1",
       "ha": 33,
       "cultivo": "MAIZ",
-      "costo": 1182.7,
+      "costo": 90.98,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5779,7 +6154,7 @@
       "lote": "5L",
       "ha": 26,
       "cultivo": "MAIZ",
-      "costo": 931.9,
+      "costo": 90.98,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5795,7 +6170,7 @@
       "lote": "3L",
       "ha": 10,
       "cultivo": "MAIZ",
-      "costo": 358.5,
+      "costo": 90.98,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5817,7 +6192,8 @@
         "Flurocloridona 25 %",
         "S-Metolaclor x Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-09",
@@ -5832,7 +6208,8 @@
         "Fluroxipir 48%",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-09",
@@ -5847,7 +6224,8 @@
         "Fluroxipir 48%",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-09",
@@ -5862,7 +6240,8 @@
         "CONTROLMAX",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-09",
@@ -5875,7 +6254,8 @@
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-09",
@@ -5883,7 +6263,7 @@
       "lote": "7",
       "ha": 30,
       "cultivo": "MAIZ",
-      "costo": 828.2,
+      "costo": 189,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -5898,7 +6278,7 @@
       "lote": "8",
       "ha": 25,
       "cultivo": "MAIZ",
-      "costo": 690.2,
+      "costo": 157.5,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6008,13 +6388,13 @@
       "lote": "3",
       "ha": 98,
       "cultivo": "SOJA",
-      "costo": 3731.9,
+      "costo": 3732,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "FLUROXIPIR 48%",
-        "RIZOSPRAY EXTREMO",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE"
+        "Fluroxipir 48%",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -6027,8 +6407,8 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "FLUROXIPIR 48%",
-        "RIZOSPRAY EXTREMO"
+        "Fluroxipir 48%",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -6047,6 +6427,7 @@
       "lote": "19",
       "ha": 31,
       "cultivo": "SOJA",
+      "costo": 195.3,
       "productos": [
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
@@ -6059,7 +6440,7 @@
       "lote": "22",
       "ha": 51,
       "cultivo": "GIRASOL",
-      "costo": 2536,
+      "costo": 2535.6,
       "productos": [
         "CONTROLMAX",
         "Fluroxipir 48%",
@@ -6068,7 +6449,8 @@
         "S-Metolaclor x Lt",
         "Flurocloridona 25 %",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-07",
@@ -6081,7 +6463,8 @@
         "Paraquat 27.6% x 20 Lt",
         "POWERSPRAY 2,4D 68%",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-06",
@@ -6089,7 +6472,7 @@
       "lote": "26 sin cabecera",
       "ha": 43,
       "cultivo": "MAIZ",
-      "costo": 1748.7,
+      "costo": 1749.1,
       "productos": [
         "CONTROLMAX",
         "S-Metolaclor x Lt",
@@ -6171,10 +6554,10 @@
       "lote": "14",
       "ha": 50,
       "cultivo": "MAIZ",
-      "costo": 0.2395,
+      "costo": 252.2,
       "productos": [
-        "Coady. RizoSpray EXTREMO x 10 Lt",
-        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
+        "COADY. RIZOSPRAY EXTREMO X 10 LT",
+        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
       ]
     },
     {
@@ -6183,15 +6566,15 @@
       "lote": "23",
       "ha": 53,
       "cultivo": "GIRASOL",
-      "costo": 6.3,
+      "costo": 2635.3,
       "productos": [
         "CONTROLMAX",
-        "Fluroxipir 48%",
-        "AMPLIGO x LT",
-        "Coady. RizoSpray EXTREMO x 10 Lt",
-        "S-Metolaclor x Lt",
-        "Flurocloridona 25 %",
-        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
+        "FLUROXIPIR 48%",
+        "AMPLIGO X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT",
+        "S-METOLACLOR X LT",
+        "FLUROCLORIDONA 25 %",
+        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
       ]
     },
     {
@@ -6200,13 +6583,13 @@
       "lote": "28",
       "ha": 47,
       "cultivo": "GIRASOL",
-      "costo": 6.3,
+      "costo": 1650.2,
       "productos": [
-        "Paraquat 27.6% x 20 Lt",
-        "AMPLIGO x LT",
-        "Flurocloridona 25 %",
-        "S-Metolaclor x Lt",
-        "Coady. RizoSpray EXTREMO x 10 Lt"
+        "PARAQUAT 27.6% X 20 LT",
+        "AMPLIGO X LT",
+        "FLUROCLORIDONA 25 %",
+        "S-METOLACLOR X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT"
       ]
     },
     {
@@ -6215,13 +6598,13 @@
       "lote": "17",
       "ha": 112,
       "cultivo": "GIRASOL",
-      "costo": 6.3,
+      "costo": 3932.4,
       "productos": [
-        "Paraquat 27.6% x 20 Lt",
-        "AMPLIGO x LT",
-        "Flurocloridona 25 %",
-        "S-Metolaclor x Lt",
-        "Coady. RizoSpray EXTREMO x 10 Lt"
+        "PARAQUAT 27.6% X 20 LT",
+        "AMPLIGO X LT",
+        "FLUROCLORIDONA 25 %",
+        "S-METOLACLOR X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT"
       ]
     },
     {
@@ -6230,13 +6613,13 @@
       "lote": "2",
       "ha": 35,
       "cultivo": "GIRASOL",
-      "costo": 6.3,
+      "costo": 1229,
       "productos": [
-        "Paraquat 27.6% x 20 Lt",
-        "AMPLIGO x LT",
-        "Flurocloridona 25 %",
-        "S-Metolaclor x Lt",
-        "Coady. RizoSpray EXTREMO x 10 Lt"
+        "PARAQUAT 27.6% X 20 LT",
+        "AMPLIGO X LT",
+        "FLUROCLORIDONA 25 %",
+        "S-METOLACLOR X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT"
       ]
     },
     {
@@ -6245,14 +6628,14 @@
       "lote": "7",
       "ha": 3,
       "cultivo": "MAIZ",
-      "costo": 6.3,
+      "costo": 117.5,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance x Lt",
-        "Coady. RizoSpray EXTREMO x 10 Lt",
-        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
-        "Atrazina 90 % solida x 15 kg"
+        "DICAMBA 70.8 % DURANOR AVANCE X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT",
+        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT",
+        "ATRAZINA 90 % SOLIDA X 15 KG"
       ]
     },
     {
@@ -6261,14 +6644,14 @@
       "lote": "7 FRANJA MAIZ",
       "ha": 3,
       "cultivo": "MAIZ",
-      "costo": 6.3,
+      "costo": 117.5,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance x Lt",
-        "Coady. RizoSpray EXTREMO x 10 Lt",
-        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
-        "Atrazina 90 % solida x 15 kg"
+        "DICAMBA 70.8 % DURANOR AVANCE X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT",
+        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT",
+        "ATRAZINA 90 % SOLIDA X 15 KG"
       ]
     },
     {
@@ -6277,13 +6660,13 @@
       "lote": "8",
       "ha": 28,
       "cultivo": "MAIZ",
-      "costo": 6.3,
+      "costo": 940.4,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance x Lt",
-        "Coady. RizoSpray EXTREMO x 10 Lt",
-        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
+        "DICAMBA 70.8 % DURANOR AVANCE X LT",
+        "COADY. RIZOSPRAY EXTREMO X 10 LT",
+        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT"
       ]
     },
     {
@@ -6303,7 +6686,7 @@
       "lote": "6",
       "ha": 68,
       "cultivo": "MAIZ",
-      "costo": 3113.1,
+      "costo": 2664.1,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6311,7 +6694,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-06",
@@ -6319,7 +6703,7 @@
       "lote": "26 cabecera",
       "ha": 10,
       "cultivo": "MAIZ",
-      "costo": 552,
+      "costo": 552.2,
       "productos": [
         "CONTROLMAX",
         "S-Metolaclor x Lt",
@@ -6329,7 +6713,8 @@
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "POWERSPRAY 2,4D 68%",
         "Carfentrazonex 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-06",
@@ -6337,7 +6722,7 @@
       "lote": "27 cabecera",
       "ha": 10,
       "cultivo": "MAIZ",
-      "costo": 552,
+      "costo": 552.2,
       "productos": [
         "CONTROLMAX",
         "S-Metolaclor x Lt",
@@ -6347,7 +6732,28 @@
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "POWERSPRAY 2,4D 68%",
         "Carfentrazonex 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
+    },
+    {
+      "fecha": "2026-10-05",
+      "campo": "LOS ABUELOS",
+      "lote": "8B",
+      "ha": 19,
+      "cultivo": "CENTENO",
+      "costo": 190,
+      "productos": [],
+      "labor": "VOLEADA"
+    },
+    {
+      "fecha": "2026-10-05",
+      "campo": "LOS ABUELOS",
+      "lote": "5B",
+      "ha": 40,
+      "cultivo": "CENTENO",
+      "costo": 400,
+      "productos": [],
+      "labor": "VOLEADA"
     },
     {
       "fecha": "2026-10-02",
@@ -6371,7 +6777,7 @@
       "lote": "1",
       "ha": 18,
       "cultivo": "GIRASOL",
-      "costo": 624.9,
+      "costo": 625.5,
       "productos": [
         "GLIFOSATO GRANULADO MAX SIGMA 68,8%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -6387,7 +6793,7 @@
       "lote": "4",
       "ha": 20,
       "cultivo": "MAIZ",
-      "costo": 524.9,
+      "costo": 526.9,
       "productos": [
         "GLIFOSATO GRANULADO MAX SIGMA 68,8%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -6432,7 +6838,7 @@
       "lote": "1",
       "ha": 50,
       "cultivo": "GIRASOL",
-      "costo": 1281.8,
+      "costo": 1281.3,
       "productos": [
         "PARAQUAT SIGMA x 20 LT",
         "2-4 D 97 SIGMA x 20 LT",
@@ -6491,7 +6897,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-02",
@@ -6504,7 +6911,8 @@
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
         "Dicamba 70.8 % Duranor Avance x Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-10-02",
@@ -6512,7 +6920,7 @@
       "lote": "8A",
       "ha": 22,
       "cultivo": "MAIZ",
-      "costo": 234.2,
+      "costo": 39.58,
       "productos": [
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
@@ -6525,7 +6933,7 @@
       "lote": "7B",
       "ha": 32,
       "cultivo": "MAIZ",
-      "costo": 1184.8,
+      "costo": 91.55,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6541,7 +6949,7 @@
       "lote": "4",
       "ha": 11,
       "cultivo": "MAIZ",
-      "costo": 407.5,
+      "costo": 91.55,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6557,7 +6965,7 @@
       "lote": "2",
       "ha": 42,
       "cultivo": "MAIZ",
-      "costo": 799.5,
+      "costo": 12.74,
       "productos": [
         "Herb. Cletodim 24 % x 20 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
@@ -6569,7 +6977,7 @@
       "lote": "3O",
       "ha": 21,
       "cultivo": "MAIZ",
-      "costo": 399.8,
+      "costo": 12.74,
       "productos": [
         "Herb. Cletodim 24 % x 20 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
@@ -6581,7 +6989,7 @@
       "lote": "3",
       "ha": 39,
       "cultivo": "MAIZ",
-      "costo": 742.4,
+      "costo": 12.74,
       "productos": [
         "Herb. Cletodim 24 % x 20 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
@@ -6597,8 +7005,7 @@
       "productos": [
         "PARAQUAT SIGMA x 20 LT",
         "ACEITE METILADO ROCIO x 3 LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-23",
@@ -6610,8 +7017,7 @@
       "productos": [
         "PARAQUAT SIGMA x 20 LT",
         "ACEITE METILADO ROCIO x 3 LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-23",
@@ -6623,8 +7029,7 @@
       "productos": [
         "PARAQUAT SIGMA x 20 LT",
         "ACEITE METILADO ROCIO x 3 LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-23",
@@ -6632,15 +7037,14 @@
       "lote": "7",
       "ha": 56,
       "cultivo": "SOJA",
-      "costo": 1927.1,
+      "costo": 1927.2,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
         "Fluroxipir 48%",
         "ACEITE METILADO ROCIO x 3 LT",
         "LIGIER PH BIO x LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-23",
@@ -6648,7 +7052,7 @@
       "lote": "11",
       "ha": 63,
       "cultivo": "MAIZ",
-      "costo": 1927.9,
+      "costo": 1929.9,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -6656,8 +7060,7 @@
         "ACEITE METILADO ROCIO x 3 LT",
         "LIGIER PH BIO x LT",
         "Atrazina 90 % solida x 15 kg"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-23",
@@ -6665,15 +7068,14 @@
       "lote": "9 parcela 3",
       "ha": 10.2,
       "cultivo": "MAIZ",
-      "costo": 273.8,
+      "costo": 273.1,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
         "DICAMBA SIGMA x 10 LT",
         "LIGIER PH BIO x LT",
         "ACEITE METILADO ROCIO x 3 LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6681,7 +7083,7 @@
       "lote": "2",
       "ha": 13,
       "cultivo": "SORGO",
-      "costo": 664.1,
+      "costo": 524.1,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6689,8 +7091,7 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6706,8 +7107,7 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6723,8 +7123,7 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6740,8 +7139,7 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6757,8 +7155,7 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6766,7 +7163,7 @@
       "lote": "1",
       "ha": 42,
       "cultivo": "GIRASOL",
-      "costo": 1684.5,
+      "costo": 1684.8,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6774,8 +7171,7 @@
         "Fluroxipir 48%",
         "Sulfentrazone 50 % x 5 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6783,7 +7179,7 @@
       "lote": "3",
       "ha": 35,
       "cultivo": "GIRASOL",
-      "costo": 1404.4,
+      "costo": 1404,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6791,8 +7187,7 @@
         "Fluroxipir 48%",
         "Sulfentrazone 50 % x 5 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-21",
@@ -6800,7 +7195,7 @@
       "lote": "5",
       "ha": 27,
       "cultivo": "MAIZ",
-      "costo": 1064,
+      "costo": 970.2,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6808,7 +7203,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6824,7 +7220,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6840,7 +7237,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6856,7 +7254,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6872,7 +7271,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6888,7 +7288,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6904,7 +7305,8 @@
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Atrazina 90 % solida x 15 kg"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6912,14 +7314,15 @@
       "lote": "5",
       "ha": 14,
       "cultivo": "SORGO",
-      "costo": 361.3,
+      "costo": 411.3,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
         "Dicamba 70.8 % Duranor Avance x Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-09-21",
@@ -6938,7 +7341,7 @@
       "lote": "3",
       "ha": 35,
       "cultivo": "SORGO",
-      "costo": 1299.7,
+      "costo": 1099.3,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6954,7 +7357,7 @@
       "lote": "1",
       "ha": 107,
       "cultivo": "SOJA",
-      "costo": 3787.2,
+      "costo": 3787.3,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6962,8 +7365,7 @@
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "clorimuron 75% max sigma"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-17",
@@ -6980,8 +7382,7 @@
         "Sulfentrazone 50 % x 5 Lt",
         "AMPLIGO x LT",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-17",
@@ -6989,7 +7390,7 @@
       "lote": "4N",
       "ha": 75,
       "cultivo": "MAIZ",
-      "costo": 2593.4,
+      "costo": 2863.4,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -6997,8 +7398,7 @@
         "DICAMBA DURANOR ADV x 10 LT",
         "ATRAZINA GESAPRIM 90 x 10 KG",
         "Coady. RizoSpray EXTREMO x 10 Lt"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-16",
@@ -7019,7 +7419,7 @@
       "lote": "2",
       "ha": 54,
       "cultivo": "SOJA",
-      "costo": 272.4,
+      "costo": 272.3,
       "productos": [
         "Coady. RizoSpray EXTREMO x 10 Lt",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
@@ -7032,7 +7432,7 @@
       "lote": "1",
       "ha": 54,
       "cultivo": "GIRASOL",
-      "costo": 2666.8,
+      "costo": 2666.9,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -7041,8 +7441,7 @@
         "SULFENTRAZONE CAPAZ x 20 LT",
         "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "AMPLIGO x LT"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+      ]
     },
     {
       "fecha": "2026-09-09",
@@ -7157,7 +7556,7 @@
       "lote": "3",
       "ha": 98,
       "cultivo": "SOJA",
-      "costo": 3424.4,
+      "costo": 3425.4,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
@@ -7202,8 +7601,8 @@
       "cultivo": "SOJA",
       "costo": 479.2,
       "productos": [
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante"
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -7212,13 +7611,13 @@
       "lote": "11",
       "ha": 32,
       "cultivo": "MAIZ",
-      "costo": 1155.4,
+      "costo": 1155.3,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt"
       ]
     },
     {
@@ -7232,8 +7631,8 @@
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
         "Fluroxipir 48%",
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "BRODAL"
       ]
     },
@@ -7243,14 +7642,14 @@
       "lote": "17",
       "ha": 112,
       "cultivo": "GIRASOL",
-      "costo": 4763.2,
+      "costo": 4763,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "RizoSpray Corrector Secuestrante",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
         "Fluroxipir 48%",
-        "Sulfentrazone 50 %",
-        "RizoSpray EXTREMO"
+        "Sulfentrazone 50 % x 5 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -7263,10 +7662,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante",
-        "Atrazina 90 % solida"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
       ]
     },
     {
@@ -7279,10 +7678,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante",
-        "Atrazina 90 % solida"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
       ]
     },
     {
@@ -7295,10 +7694,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante",
-        "Atrazina 90 % solida"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
       ]
     },
     {
@@ -7311,10 +7710,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
-        "RizoSpray EXTREMO",
-        "RizoSpray Corrector Secuestrante",
-        "Atrazina 90 % solida"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Atrazina 90 % solida x 15 kg"
       ]
     },
     {
@@ -7323,12 +7722,12 @@
       "lote": "4",
       "ha": 111,
       "cultivo": "SOJA",
-      "costo": 2675.1,
+      "costo": 2641.1,
       "productos": [
         "POWERSPRAY 2,4D 68%",
         "Fluroxipir 48%",
-        "RizoSpray Corrector Secuestrante",
-        "RizoSpray EXTREMO"
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -7371,9 +7770,9 @@
       "costo": 366.3,
       "productos": [
         "POWERSPRAY 2,4D 68%",
-        "FLUROXIPIR 48%",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE",
-        "RIZOSPRAY EXTREMO"
+        "Fluroxipir 48%",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -7385,9 +7784,9 @@
       "costo": 3250.9,
       "productos": [
         "POWERSPRAY 2,4D 68%",
-        "FLUROXIPIR 48%",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE",
-        "RIZOSPRAY EXTREMO"
+        "Fluroxipir 48%",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -7399,9 +7798,9 @@
       "costo": 1213.4,
       "productos": [
         "POWERSPRAY 2,4D 68%",
-        "FLUROXIPIR 48%",
-        "RIZOSPRAY CORRECTOR SECUESTRANTE",
-        "RIZOSPRAY EXTREMO"
+        "Fluroxipir 48%",
+        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
       ]
     },
     {
@@ -7413,9 +7812,9 @@
       "costo": 1930.1,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "2-4 D 97 SIGMA x 20 LT",
-        "DICAMBA SIGMA x 10 LT",
-        "ACEITE METILADO ROCIO x 3 LT"
+        "2-4 D 97 SIGMA X 20 LT",
+        "DICAMBA SIGMA X 10 LT",
+        "ACEITE METILADO ROCIO X 3 LT"
       ]
     },
     {
@@ -7435,7 +7834,7 @@
       "lote": "2 N",
       "ha": 50,
       "cultivo": "SOJA Y MAIZ",
-      "costo": 1556.4,
+      "costo": 1555.4,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -7465,7 +7864,7 @@
       "lote": "4",
       "ha": 67,
       "cultivo": "GIRASOL",
-      "costo": 2352.3,
+      "costo": 2650,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA x 20 LT",
@@ -7515,11 +7914,11 @@
       "costo": 528.2,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "2-4 D 97 SIGMA",
-        "LIGIER PH BIO",
-        "FLUROXIPIR 48 SIGMA",
+        "2-4 D 97 SIGMA x 20 LT",
+        "LIGIER PH BIO x LT",
+        "FLUROXIPIR 48 SIGMA x 5 Lts",
         "DIFLUFENICAN SIGMA 50%",
-        "ACEITE METILADO ROCIO"
+        "ACEITE METILADO ROCIO x 3 LT"
       ]
     },
     {
@@ -7530,10 +7929,10 @@
       "cultivo": "GIRASOL",
       "costo": 3171.7,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
+        "GLIFOSATO GRANULADO LT BOX X 15 KG",
+        "2-4 D 97 SIGMA X 20 LT",
+        "LIGIER PH BIO X LT",
+        "FLUROXIPIR 48 SIGMA X 5 LTS",
         "DIFLUFENICAN SIGMA 50%"
       ]
     },
@@ -7545,9 +7944,9 @@
       "cultivo": "CEBADA",
       "costo": 776.6,
       "productos": [
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "2-4 D 97 SIGMA x 20 LT",
-        "ACEITE METILADO ROCIO x 3 LT"
+        "FLUROXIPIR 48 SIGMA X 5 LTS",
+        "2-4 D 97 SIGMA X 20 LT",
+        "ACEITE METILADO ROCIO X 3 LT"
       ]
     },
     {
@@ -7558,10 +7957,10 @@
       "cultivo": "GIRASOL",
       "costo": 1812.8,
       "productos": [
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "2-4 D 97 SIGMA x 20 LT",
-        "ACEITE METILADO ROCIO x 3 LT",
-        "LIGIER PH BIO x LT",
+        "FLUROXIPIR 48 SIGMA X 5 LTS",
+        "2-4 D 97 SIGMA X 20 LT",
+        "ACEITE METILADO ROCIO X 3 LT",
+        "LIGIER PH BIO X LT",
         "GLIFOSATO GRANULADO BOX 72%",
         "DIFLUFENICAN SIGMA 50%"
       ]
@@ -7574,10 +7973,10 @@
       "cultivo": "GIRASOL",
       "costo": 1740.3,
       "productos": [
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "2-4 D 97 SIGMA x 20 LT",
-        "ACEITE METILADO ROCIO x 3 LT",
-        "LIGIER PH BIO x LT",
+        "FLUROXIPIR 48 SIGMA X 5 LTS",
+        "2-4 D 97 SIGMA X 20 LT",
+        "ACEITE METILADO ROCIO X 3 LT",
+        "LIGIER PH BIO X LT",
         "GLIFOSATO GRANULADO BOX 72%",
         "DIFLUFENICAN SIGMA 50%"
       ]
@@ -7588,12 +7987,12 @@
       "lote": "6",
       "ha": 50,
       "cultivo": "MAIZ",
-      "costo": 1640.4,
+      "costo": 1639.4,
       "productos": [
-        "DICAMBA DURANOR ADV x 10 LT",
-        "2-4 D 97 SIGMA x 20 LT",
-        "ACEITE METILADO ROCIO x 3 LT",
-        "LIGIER PH BIO x LT",
+        "DICAMBA DURANOR ADV X 10 LT",
+        "2-4 D 97 SIGMA X 20 LT",
+        "ACEITE METILADO ROCIO X 3 LT",
+        "LIGIER PH BIO X LT",
         "GLIFOSATO GRANULADO BOX 72%"
       ]
     },
@@ -7629,12 +8028,12 @@
       "lote": "3",
       "ha": 39,
       "cultivo": "MAIZ",
-      "costo": 514.1,
+      "costo": 574.8,
       "productos": [
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance x Lt",
-        "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
-        "Atrazina 90 % solida x 15 kg"
+        "DICAMBA 70.8 % DURANOR AVANCE X LT",
+        "COADY. RIZOSPRAY CORRECTOR SECUESTRANTE X 1 LT",
+        "ATRAZINA 90 % SOLIDA X 15 KG"
       ]
     },
     {
@@ -7714,7 +8113,7 @@
       "lote": "5",
       "ha": 52,
       "cultivo": "CEBADA",
-      "costo": 1243.5,
+      "costo": 1244.5,
       "productos": [
         "GLIFOSATO GRANULADO LT BOX x 15 KG",
         "2-4 D 97 SIGMA x 20 LT",
@@ -7778,15 +8177,14 @@
       "lote": "5 b (sur)",
       "ha": 45,
       "cultivo": "TRIGO",
-      "costo": 1528.5,
+      "costo": 1328.5,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
+        "Dicamba 70.8 % Duranor Avance x Lt",
         "Metsulfuron Metil 60 %",
-        "Coady. RizoSpray EXTREMO"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
     },
     {
       "fecha": "2026-06-29",
@@ -7794,15 +8192,14 @@
       "lote": "8B (SUR)",
       "ha": 23,
       "cultivo": "CENTENO",
-      "costo": 670.9,
+      "costo": 671,
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
+        "Dicamba 70.8 % Duranor Avance x Lt",
         "Metsulfuron Metil 60 %",
-        "Coady. RizoSpray EXTREMO"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
     },
     {
       "fecha": "2026-06-25",
@@ -7814,11 +8211,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
+        "Dicamba 70.8 % Duranor Avance x Lt",
         "Flurocloridona 25 %",
-        "Coady. RizoSpray EXTREMO"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
     },
     {
       "fecha": "2026-06-25",
@@ -7830,11 +8226,10 @@
       "productos": [
         "CONTROLMAX",
         "POWERSPRAY 2,4D 68%",
-        "Dicamba 70.8 % Duranor Avance",
-        "Atrazina 90 % solida",
-        "Coady. RizoSpray EXTREMO"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+        "Dicamba 70.8 % Duranor Avance x Lt",
+        "Atrazina 90 % solida x 15 kg",
+        "Coady. RizoSpray EXTREMO x 10 Lt"
+      ]
     },
     {
       "fecha": "2026-06-24",
@@ -7870,12 +8265,12 @@
       "lote": "11",
       "ha": 63,
       "cultivo": "MAIZ",
-      "costo": 989.9,
+      "costo": 990.1,
       "productos": [
-        "2-4 D 97 SIGMA",
-        "LIGIER PH BIO",
-        "DICAMBA SIGMA",
-        "ATRAZINA GESAPRIM 90"
+        "2-4 D 97 SIGMA x 20 LT",
+        "LIGIER PH BIO x LT",
+        "DICAMBA SIGMA x 10 LT",
+        "ATRAZINA GESAPRIM 90 x 10 KG"
       ]
     },
     {
@@ -7886,13 +8281,12 @@
       "cultivo": "MAIZ",
       "costo": 1006.8,
       "productos": [
-        "GLIFOSATO GRANULADO",
-        "2-4 D 97 SIGMA",
-        "LIGIER PH BIO",
-        "DICAMBA SIGMA",
-        "ATRAZINA GESAPRIM 90"
-      ],
-      "labor": "PULVERIZADA TERRESTRE"
+        "GLIFOSATO GRANULADO LT BOX x 15 KG",
+        "2-4 D 97 SIGMA x 20 LT",
+        "LIGIER PH BIO x LT",
+        "DICAMBA SIGMA x 10 LT",
+        "ATRAZINA GESAPRIM 90 x 10 KG"
+      ]
     },
     {
       "fecha": "2026-06-15",
@@ -7932,13 +8326,13 @@
       "lote": "3N",
       "ha": 85,
       "cultivo": "GIRASOL",
-      "costo": 2938,
+      "costo": 2937.9,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "DIFLUFENICAN SIGMA 50%"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROXIPIR 48",
+        "DIFLUFENICAN"
       ]
     },
     {
@@ -7949,11 +8343,11 @@
       "cultivo": "GIRASOL",
       "costo": 1866.5,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "DIFLUFENICAN SIGMA 50%"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROXIPIR 48",
+        "DIFLUFENICAN"
       ]
     },
     {
@@ -7964,11 +8358,11 @@
       "cultivo": "GIRASOL",
       "costo": 1674.7,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "DIFLUFENICAN SIGMA 50%"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROXIPIR 48",
+        "DIFLUFENICAN"
       ]
     },
     {
@@ -7979,11 +8373,11 @@
       "cultivo": "GIRASOL",
       "costo": 1762.8,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "DIFLUFENICAN SIGMA 50%"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROXIPIR 48",
+        "DIFLUFENICAN"
       ]
     },
     {
@@ -7994,11 +8388,11 @@
       "cultivo": "GIRASOL",
       "costo": 3871.2,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROXIPIR 48 SIGMA x 5 Lts",
-        "DIFLUFENICAN SIGMA 50%"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROXIPIR 48",
+        "DIFLUFENICAN"
       ]
     },
     {
@@ -8007,13 +8401,13 @@
       "lote": "26",
       "ha": 53,
       "cultivo": "MAIZ",
-      "costo": 1719,
+      "costo": 1718.9,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "DICAMBA SIGMA x 10 LT",
-        "ATRAZINA GESAPRIM 90%"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "DICAMBA",
+        "ATRAZINA"
       ]
     },
     {
@@ -8046,7 +8440,7 @@
       "lote": "29",
       "ha": 30,
       "cultivo": "MAIZ",
-      "costo": 973,
+      "costo": 1018,
       "productos": [
         "GLIFOSATO GRANULADO LT BOX x 15 KG",
         "2-4 D 97 SIGMA x 20 LT",
@@ -8064,11 +8458,11 @@
       "cultivo": "CEBADA",
       "costo": 4373.1,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROCLORIDONA RAINBOW x 10 LT",
-        "DICAMBA SIGMA x 10 LT"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROCLORIDONA",
+        "DICAMBA"
       ]
     },
     {
@@ -8081,10 +8475,11 @@
       "productos": [
         "GLIFOSATO GRANULADO LT BOX x 15 KG",
         "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO",
-        "FLUROCLORIDONA RAINBOW",
-        "ACEITE METILADO ROCIO"
-      ]
+        "LIGIER PH BIO x LT",
+        "FLUROCLORIDONA RAINBOW x 10 LT",
+        "ACEITE METILADO ROCIO x 3 LT"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-05-15",
@@ -8094,11 +8489,11 @@
       "cultivo": "CEBADA",
       "costo": 646.8,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROCLORIDONA RAINBOW x 10 LT",
-        "ACEITE METILADO ROCIO x 3 LT"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROCLORIDONA",
+        "ACEITE METILADO"
       ]
     },
     {
@@ -8109,11 +8504,11 @@
       "cultivo": "CEBADA",
       "costo": 970.2,
       "productos": [
-        "GLIFOSATO GRANULADO LT BOX x 15 KG",
-        "2-4 D 97 SIGMA x 20 LT",
-        "LIGIER PH BIO x LT",
-        "FLUROCLORIDONA RAINBOW x 10 LT",
-        "ACEITE METILADO ROCIO x 3 LT"
+        "GLIFOSATO GRANULADO",
+        "2-4 D 97",
+        "LIGIER PH BIO",
+        "FLUROCLORIDONA",
+        "ACEITE METILADO"
       ]
     },
     {
@@ -8126,9 +8521,10 @@
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA 64,3%",
-        "LIGIER PH BIO",
-        "METSULFURON SIGMA"
-      ]
+        "LIGIER PH BIO x LT",
+        "METSULFURON SIGMA x 100 GRS"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-04-26",
@@ -8140,9 +8536,10 @@
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA 64,3%",
-        "LIGIER PH BIO",
-        "METSULFURON SIGMA"
-      ]
+        "LIGIER PH BIO x LT",
+        "METSULFURON SIGMA x 100 GRS"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-04-26",
@@ -8150,13 +8547,14 @@
       "lote": "3",
       "ha": 54,
       "cultivo": "COBERTURA",
-      "costo": 2614.7,
+      "costo": 2614.9,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA 64,3%",
-        "LIGIER PH BIO",
-        "TERBUTILAZINA SIGMA"
-      ]
+        "LIGIER PH BIO x LT",
+        "TERBUTILAZINA SIGMA x 20 Lts"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-04-25",
@@ -8164,13 +8562,14 @@
       "lote": "1",
       "ha": 15,
       "cultivo": "COBERTURA",
-      "costo": 683.9,
+      "costo": 684,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "TERBUTILAZINA SIGMA",
-        "LIGIER PH BIO",
+        "TERBUTILAZINA SIGMA x 20 Lts",
+        "LIGIER PH BIO x LT",
         "2-4 D 97 SIGMA 64,3%"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-04-25",
@@ -8181,10 +8580,11 @@
       "costo": 1048.8,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "TERBUTILAZINA SIGMA",
-        "LIGIER PH BIO",
+        "TERBUTILAZINA SIGMA x 20 Lts",
+        "LIGIER PH BIO x LT",
         "2-4 D 97 SIGMA 64,3%"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-04-25",
@@ -8195,23 +8595,25 @@
       "costo": 1367.8,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "TERBUTILAZINA SIGMA",
-        "LIGIER PH BIO",
+        "TERBUTILAZINA SIGMA x 20 Lts",
+        "LIGIER PH BIO x LT",
         "2-4 D 97 SIGMA 64,3%"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-04-24",
       "campo": "L3H",
-      "lote": "13CH",
+      "lote": "13ch",
       "ha": 20,
       "cultivo": "CEBADA",
       "costo": 590.7,
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
-        "A35T - GOLD",
+        "A35T - GOLD x 10 LT",
         "2-4 D 97 SIGMA 64,3%"
-      ]
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-03-18",
@@ -8224,9 +8626,10 @@
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA 64,3%",
         "FLUMETSULAN",
-        "ACEITE METILADO ROCIO",
-        "LIGIER PH BIO"
-      ]
+        "ACEITE METILADO ROCIO x 3 LT",
+        "LIGIER PH BIO x LT"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-03-18",
@@ -8238,75 +8641,26 @@
       "productos": [
         "GLIFOSATO GRANULADO BOX 72%",
         "2-4 D 97 SIGMA 64,3%",
-        "METSULFURON SIGMA",
-        "ACEITE METILADO ROCIO",
-        "LIGIER PH BIO"
-      ]
+        "METSULFURON SIGMA x 100 GRS",
+        "ACEITE METILADO ROCIO x 3 LT",
+        "LIGIER PH BIO x LT"
+      ],
+      "labor": "PULVERIZADA TERRESTRE"
     },
     {
       "fecha": "2026-03-10",
       "campo": "L3H",
-      "lote": "13CH",
+      "lote": "13ch",
       "ha": 25,
       "cultivo": "CEBADA",
-      "costo": 113.8,
+      "costo": 114,
       "productos": [
-        "METSULFURON SIGMA",
+        "METSULFURON SIGMA x 100 GRS",
         "2-4 D 97 SIGMA 64,3%"
       ]
     }
   ],
   "FERTILIZACIONES": [
-    {
-      "fecha": "2026-11-09",
-      "campo": "L3H",
-      "lote": "9B",
-      "ha": 55,
-      "cultivo": "SOJA",
-      "tipo": "Siembra",
-      "producto": "SAUSOR",
-      "dosis": "68,40 kg/ha"
-    },
-    {
-      "fecha": "2026-11-07",
-      "campo": "L3H",
-      "lote": "3",
-      "ha": 98,
-      "cultivo": "SOJA",
-      "tipo": "Siembra",
-      "producto": "SAUSOR",
-      "dosis": "79,7 kg/ha"
-    },
-    {
-      "fecha": "2026-11-02",
-      "campo": "EL DESCANSO",
-      "lote": "2",
-      "ha": 23,
-      "cultivo": "SOJA",
-      "tipo": "Siembra",
-      "producto": "SAUSOR",
-      "dosis": "71,30 kg/ha"
-    },
-    {
-      "fecha": "2026-11-02",
-      "campo": "EL DESCANSO",
-      "lote": "4",
-      "ha": 30,
-      "cultivo": "SOJA",
-      "tipo": "Siembra",
-      "producto": "SAUSOR",
-      "dosis": "71,3 kg/ha"
-    },
-    {
-      "fecha": "2026-11-02",
-      "campo": "EL DESCANSO",
-      "lote": "6",
-      "ha": 26,
-      "cultivo": "SOJA",
-      "tipo": "Siembra",
-      "producto": "SAUSOR",
-      "dosis": "71,30 kg/ha"
-    },
     {
       "fecha": "2026-10-30",
       "campo": "LA CUCA",
@@ -8316,7 +8670,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "50,00 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-30",
@@ -8327,7 +8681,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "50,00 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-29",
@@ -8335,6 +8689,7 @@
       "lote": "14",
       "ha": 8,
       "cultivo": "GIRASOL",
+      "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
       "costoHa": 49.5
@@ -8347,7 +8702,7 @@
       "cultivo": "GIRASOL",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-29",
@@ -8357,7 +8712,7 @@
       "cultivo": "GIRASOL",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-29",
@@ -8367,7 +8722,7 @@
       "cultivo": "GIRASOL",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-29",
@@ -8378,7 +8733,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "48 kg/ha",
-      "costoHa": 47.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-29",
@@ -8389,7 +8744,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-28",
@@ -8400,7 +8755,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "69,20 kg/ha",
-      "costoHa": 68.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-27",
@@ -8410,7 +8765,7 @@
       "cultivo": "GIRASOL",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-27",
@@ -8420,7 +8775,7 @@
       "cultivo": "GIRASOL",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-27",
@@ -8430,7 +8785,7 @@
       "cultivo": "GIRASOL",
       "producto": "NITROCOMPLEX",
       "dosis": "50 kg/ha",
-      "costoHa": 49.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-27",
@@ -8441,7 +8796,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "69,40 kg/ha",
-      "costoHa": 68.7
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-24",
@@ -8518,7 +8873,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "64,10 kg/ha",
-      "costoHa": 63.5
+      "costoHa": 0.99
     },
     {
       "fecha": "2026-10-09",
@@ -8529,7 +8884,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "170 kg/ha",
-      "costoHa": 0.99
+      "costoHa": 168.3
     },
     {
       "fecha": "2026-10-09",
@@ -8540,7 +8895,7 @@
       "tipo": "Siembra",
       "producto": "NITROCOMPLEX",
       "dosis": "170 kg/ha",
-      "costoHa": 0.99
+      "costoHa": 168.3
     },
     {
       "fecha": "2026-10-05",
@@ -8571,7 +8926,102 @@
       "tipo": "Voleada",
       "producto": "Nitromag z",
       "dosis": "100",
-      "costoHa": 0
+      "costoHa": 10
+    },
+    {
+      "fecha": "2026-07-21",
+      "campo": "LOS ABUELOS",
+      "lote": "8B",
+      "ha": 20,
+      "cultivo": "CENTENO",
+      "tipo": "Fina fert",
+      "costoHa": 57
+    },
+    {
+      "fecha": "2026-07-21",
+      "campo": "LOS ABUELOS",
+      "lote": "5B",
+      "ha": 40,
+      "cultivo": "TRIGO",
+      "tipo": "Fina fert",
+      "costoHa": 57
+    },
+    {
+      "fecha": "2026-07-15",
+      "campo": "LA CHOLITA",
+      "lote": "5",
+      "ha": 60,
+      "cultivo": "CEBADA",
+      "tipo": "Siembra",
+      "producto": "CEBADA PROPIA",
+      "dosis": "0,09",
+      "costoHa": 278
+    },
+    {
+      "fecha": "2026-07-15",
+      "campo": "LA CHOLITA",
+      "lote": "6",
+      "ha": 20,
+      "cultivo": "CEBADA",
+      "tipo": "Siembra",
+      "producto": "CEBADA PROPIA",
+      "dosis": "0,09",
+      "costoHa": 278
+    },
+    {
+      "fecha": "2026-07-14",
+      "campo": "L3H",
+      "lote": "4",
+      "ha": 100,
+      "cultivo": "TRIGO",
+      "tipo": "Siembra",
+      "producto": "TRIGO PROPIO",
+      "dosis": "0,10",
+      "costoHa": 278
+    },
+    {
+      "fecha": "2026-07-14",
+      "campo": "L3H",
+      "lote": "23",
+      "ha": 52,
+      "cultivo": "CEBADA",
+      "tipo": "Siembra",
+      "producto": "CEBADA PROPIA",
+      "dosis": "0,09",
+      "costoHa": 278
+    },
+    {
+      "fecha": "2026-07-14",
+      "campo": "L3H",
+      "lote": "13G",
+      "ha": 120,
+      "cultivo": "CEBADA",
+      "tipo": "Siembra",
+      "producto": "CEBADA PROPIA",
+      "dosis": "0,09",
+      "costoHa": 278
+    },
+    {
+      "fecha": "2026-07-14",
+      "campo": "L3H",
+      "lote": "13C",
+      "ha": 20,
+      "cultivo": "CEBADA",
+      "tipo": "Siembra",
+      "producto": "CEBADA PROPIA",
+      "dosis": "0,09",
+      "costoHa": 278
+    },
+    {
+      "fecha": "2026-07-14",
+      "campo": "L3H",
+      "lote": "10 O",
+      "ha": 33,
+      "cultivo": "CEBADA",
+      "tipo": "Siembra",
+      "producto": "CEBADA PROPIA",
+      "dosis": "0,09",
+      "costoHa": 278
     },
     {
       "fecha": "2026-07-08",
@@ -8601,7 +9051,7 @@
       "lote": "6",
       "ha": 20,
       "cultivo": "CEBADA",
-      "tipo": "Cobertura",
+      "tipo": "Incorporada",
       "producto": "UREA-S NUTRIEN",
       "dosis": "100 kg/ha",
       "costoHa": 56.5
@@ -8612,7 +9062,7 @@
       "lote": "5",
       "ha": 60,
       "cultivo": "CEBADA",
-      "tipo": "Cobertura",
+      "tipo": "Incorporada",
       "producto": "UREA-S NUTRIEN",
       "dosis": "100 kg/ha",
       "costoHa": 56.5
@@ -8623,10 +9073,19 @@
       "lote": "4",
       "ha": 100,
       "cultivo": "TRIGO",
-      "tipo": "Fina",
+      "tipo": "Cobertura",
       "producto": "UREA-S NUTRIEN",
       "dosis": "0,10",
       "costoHa": 565
+    },
+    {
+      "fecha": "2026-07-08",
+      "campo": "EL 5",
+      "lote": "2",
+      "ha": 20,
+      "cultivo": "AVENA",
+      "tipo": "Fina fert",
+      "costoHa": 57
     },
     {
       "fecha": "2026-07-07",
@@ -8689,7 +9148,7 @@
       "lote": "13G",
       "ha": 115,
       "cultivo": "CEBADA",
-      "tipo": "Cobertura",
+      "tipo": "Incorporada",
       "producto": "UREA-S NUTRIEN",
       "dosis": "100 kg/ha",
       "costoHa": 56.5
@@ -8700,7 +9159,7 @@
       "lote": "13ch",
       "ha": 25,
       "cultivo": "CEBADA",
-      "tipo": "Cobertura",
+      "tipo": "Incorporada",
       "producto": "UREA-S NUTRIEN",
       "dosis": "100 kg/ha",
       "costoHa": 56.5
@@ -8711,7 +9170,7 @@
       "lote": "10",
       "ha": 25,
       "cultivo": "CEBADA",
-      "tipo": "Fina",
+      "tipo": "Cobertura",
       "producto": "UREA-S NUTRIEN",
       "dosis": "0,15",
       "costoHa": 565
@@ -8722,7 +9181,7 @@
       "lote": "23",
       "ha": 50,
       "cultivo": "CEBADA",
-      "tipo": "Fina",
+      "tipo": "Cobertura",
       "producto": "UREA-S NUTRIEN",
       "dosis": "0,10",
       "costoHa": 565
@@ -8733,7 +9192,7 @@
       "lote": "4",
       "ha": 100,
       "cultivo": "TRIGO",
-      "tipo": "Fina",
+      "tipo": "Cobertura",
       "producto": "UREA-S NUTRIEN",
       "dosis": "0,10",
       "costoHa": 565
@@ -8792,6 +9251,51 @@
       "producto": "MAP AZURADO NUTRIEN",
       "dosis": "50 kg/ha",
       "costoHa": 46.85
+    },
+    {
+      "fecha": "2026-05-11",
+      "campo": "LA CHOLITA",
+      "lote": "3",
+      "ha": 50,
+      "cultivo": "VICIA CON TRITICALE",
+      "tipo": "Fina fert",
+      "costoHa": 57
+    },
+    {
+      "fecha": "2026-05-11",
+      "campo": "LA DORA",
+      "lote": "8",
+      "ha": 42,
+      "cultivo": "CEBADA",
+      "tipo": "Fina fert",
+      "costoHa": 57
+    },
+    {
+      "fecha": "2026-05-11",
+      "campo": "EL DESCANSO",
+      "lote": "8",
+      "ha": 14,
+      "cultivo": "VICIA CON TRITICALE",
+      "tipo": "Fina fert",
+      "costoHa": 57
+    },
+    {
+      "fecha": "2026-05-11",
+      "campo": "EL DESCANSO",
+      "lote": "1",
+      "ha": 25,
+      "cultivo": "VICIA Y TRITICALE",
+      "tipo": "Fina fert",
+      "costoHa": 57
+    },
+    {
+      "fecha": "2026-05-11",
+      "campo": "EL DESCANSO",
+      "lote": "7",
+      "ha": 15,
+      "cultivo": "VICIA Y TRITICALE",
+      "tipo": "Fina fert",
+      "costoHa": 57
     }
   ],
   "stats": {
@@ -8799,7 +9303,7 @@
   },
   "modifiedTimes": {
     "rotaciones": "2026-12-03T19:57:41.354Z",
-    "labores": "2026-12-04T01:36:39.228Z",
+    "labores": "2026-12-04T12:09:34.918Z",
     "margenes": "2026-12-01T23:32:57.155Z",
     "suelos": "2026-11-20T13:26:40.535Z"
   },
@@ -9168,6 +9672,628 @@
         {
           "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
           "d": 0.035
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "8",
+      "ha": 49,
+      "cultivo": "SORGO",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 1058.7,
+      "productos": [
+        {
+          "n": "Herb. MAYORAL x 5 Lt",
+          "d": 0.23
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "5",
+      "ha": 27,
+      "cultivo": "SORGO",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 583.4,
+      "productos": [
+        {
+          "n": "Herb. MAYORAL x 5 Lt",
+          "d": 0.23
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "3",
+      "ha": 37,
+      "cultivo": "SORGO",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 799.4,
+      "productos": [
+        {
+          "n": "Herb. MAYORAL x 5 Lt",
+          "d": 0.23
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "4",
+      "ha": 5,
+      "cultivo": "SORGO",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 108.1,
+      "productos": [
+        {
+          "n": "Herb. MAYORAL x 5 Lt",
+          "d": 0.23
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "9",
+      "ha": 15,
+      "cultivo": "SORGO",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 324,
+      "productos": [
+        {
+          "n": "Herb. MAYORAL x 5 Lt",
+          "d": 0.23
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL ABUELO",
+      "lote": "1",
+      "ha": 42,
+      "cultivo": "GIRASOL",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 981.1,
+      "productos": [
+        {
+          "n": "Herb. Cletodim 24 % x 20 Lt",
+          "d": 1.2
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Haloxifop 54% x 5 Lt",
+          "d": 0.1
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL ABUELO",
+      "lote": "3",
+      "ha": 35,
+      "cultivo": "GIRASOL",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 817.6,
+      "productos": [
+        {
+          "n": "Herb. Cletodim 24 % x 20 Lt",
+          "d": 1.2
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Haloxifop 54% x 5 Lt",
+          "d": 0.1
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "11",
+      "ha": 60,
+      "cultivo": "GIRASOL",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 1401.6,
+      "productos": [
+        {
+          "n": "Herb. Cletodim 24 % x 20 Lt",
+          "d": 1.2
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Haloxifop 54% x 5 Lt",
+          "d": 0.1
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "5",
+      "ha": 52,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 1729.8,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 2
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 1
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "10",
+      "ha": 20,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 665.3,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 2
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 1
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "1",
+      "ha": 28,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 936,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 1.8
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.8
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 0.5
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "5",
+      "ha": 27,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 902.7,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 1.8
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.8
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 0.5
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "6",
+      "ha": 26,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 926.4,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 1.8
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.7
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "DON RAMON",
+      "lote": "6",
+      "ha": 60,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 2137.9,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 1.8
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.7
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 1
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "6",
+      "ha": 15,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 660.9,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 1.7
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.8
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 1
+        },
+        {
+          "n": "Fluroxipir 48%",
+          "d": 0.3
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LOS NIETOS",
+      "lote": "2",
+      "ha": 15,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 660.9,
+      "productos": [
+        {
+          "n": "CONTROLMAX",
+          "d": 1.7
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.8
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 1
+        },
+        {
+          "n": "Fluroxipir 48%",
+          "d": 0.3
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL CIPRES",
+      "lote": "6",
+      "ha": 50,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 3695,
+      "productos": [
+        {
+          "n": "ADENGO",
+          "d": 0.35
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 1
+        },
+        {
+          "n": "CONTROLMAX",
+          "d": 2.5
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "LA CARLOTA",
+      "lote": "1",
+      "ha": 45,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 3325.3,
+      "productos": [
+        {
+          "n": "ADENGO",
+          "d": 0.35
+        },
+        {
+          "n": "Atrazina 90 % solida x 15 kg",
+          "d": 1
+        },
+        {
+          "n": "CONTROLMAX",
+          "d": 2.5
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "7",
+      "ha": 28,
+      "cultivo": "MAIZ",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 661.4,
+      "productos": [
+        {
+          "n": "Paraquat 27.6% x 20 Lt",
+          "d": 2
+        },
+        {
+          "n": "POWERSPRAY 2,4D 68%",
+          "d": 0.8
+        },
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        },
+        {
+          "n": "Coady. RizoSpray Corrector Secuestrante x 1 Lt",
+          "d": 0.035
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "EL TORELLO",
+      "lote": "1",
+      "ha": 88,
+      "cultivo": "GIRASOL",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 1675.2,
+      "productos": [
+        {
+          "n": "Herb. Cletodim 24 % x 20 Lt",
+          "d": 1
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "DON MARCELINO",
+      "lote": "6",
+      "ha": 22,
+      "cultivo": "PASTURA",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 257.8,
+      "productos": [
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
+        }
+      ]
+    },
+    {
+      "fecha": "2026-11-24",
+      "campo": "DON MARCELINO",
+      "lote": "4",
+      "ha": 22,
+      "cultivo": "PASTURA",
+      "labor": "PULVERIZADA TERRESTRE",
+      "costo": 257.8,
+      "productos": [
+        {
+          "n": "fipronil",
+          "d": 0.02
+        },
+        {
+          "n": "Coady. RizoSpray EXTREMO x 10 Lt",
+          "d": 0.2
         }
       ]
     },
