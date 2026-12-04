@@ -4472,6 +4472,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
     const vacio = () => ({etiqueta:"", cultivo:"", productos: Array(10).fill(null).map(() => ({n:"", d:0}))});
     const ts = [...(b.tratamientos || [])];
     while (ts.length < COLORES_APP.length) ts.push(vacio());
+    ts.forEach((t, i) => { ts[i] = {...t, productos: (t.productos || []).map(p => aDensidad(p, t.cultivo))}; });
     setTratamientos(ts.slice(0, COLORES_APP.length));
     setPintura(b.pintura || {});
     setDivisiones(b.divisiones || {});
@@ -4640,6 +4641,13 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
     return [p.x, p.y];
   };
 
+  // Fila de semilla en bolsas que viene en bolsas/ha (receta o borrador viejo): se muestra en plantas/ha
+  const aDensidad = (p, cultivo) => {
+    const pb = p && p.n ? porBolsaDe(p.n, cultivo) : null;
+    if(!pb || !(p.d > 0)) return p;
+    const dens = p.dens > 0 ? p.dens : Math.round(p.d * pb);
+    return {...p, dens, dTexto: fmtMiles(dens)};
+  };
   const updateFila = (tratIdx, filaIdx, campoK, valor, producto) => {
     setTratamientos(ts => ts.map((t, ti) => {
       if(ti !== tratIdx) return t;
@@ -4655,14 +4663,14 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
             // Guardamos el texto crudo para que el input pueda mostrar "0," mientras se tipea
             const dNum = parseFloat((valor||"").toString().replace(",","."));
             // Semilla en bolsas (maíz, girasol, sorgo): se carga la densidad (plantas/ha) para el sembrador
-            // y las bolsas/ha del registro salen solas. Un número chico (< 1000) se toma como bolsas/ha.
+            // y las bolsas/ha del registro salen solas.
             const porBolsa = porBolsaDe(p.n, t.cultivo);
             if(porBolsa) {
               const txt = String(valor||"").trim();
               const num = parseFloat(txt.includes(",") ? txt.replace(/\./g, "").replace(",", ".") : /^\d{1,3}(\.\d{3})+$/.test(txt) ? txt.replace(/\./g, "") : txt);
-              if(isNaN(num) || num <= 0) return {...p, d: 0, dens: 0, dTexto: valor};
-              if(num >= 1000) return {...p, dens: Math.round(num), d: Math.round(num / porBolsa * 10000) / 10000, dTexto: valor};
-              return {...p, d: num, dens: Math.round(num * porBolsa), dTexto: valor};
+              // Sólo densidad: un número chico (ej 0,5) NO se toma como bolsas, queda sin calcular y se avisa
+              if(isNaN(num) || num < 1000) return {...p, d: 0, dens: 0, dTexto: valor};
+              return {...p, dens: Math.round(num), d: Math.round(num / porBolsa * 10000) / 10000, dTexto: valor};
             }
             return {...p, d: isNaN(dNum) ? 0 : dNum, dTexto: valor};
           }
@@ -4679,9 +4687,9 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
     receta.productos.forEach((rp, i) => {
       if(i >= 10) return;
       const base = TODOS_PRODUCTOS.find(p => p.n === rp.n);
-      filas[i] = {n: rp.n, d: rp.d, dTexto: String(rp.d), u: base?.u||"L", p: base?.p||0, prov: base?.prov||""};
+      filas[i] = {n: rp.n, d: rp.d, dTexto: String(rp.d), u: base?.u||"L", p: base?.p||0, prov: base?.prov||"", ...(rp.dens ? {dens: rp.dens} : {})};
     });
-    setTratamientos(ts => ts.map((t,i) => i===tratIdx ? {...t, productos: filas} : t));
+    setTratamientos(ts => ts.map((t,i) => i===tratIdx ? {...t, productos: filas.map(p => aDensidad(p, t.cultivo))} : t));
   };
   const limpiarTratamiento = (tratIdx) => {
     // Limpia productos de un tratamiento Y despinta sus lotes
@@ -5679,7 +5687,9 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                               <div style={{gridColumn:"2 / -1",padding:"2px 8px 6px",fontSize:11,opacity:p.dens?1:0.65}}>
                                 {p.dens > 0
                                   ? <>🌱 <b>{fmtMiles(p.dens)} plantas/ha</b> para el sembrador = <b>{String(p.d).replace(".", ",")} bolsas/ha</b>{haBrocha > 0 ? ` · ${fmtCant(p.d * haBrocha)} bolsas` : ""} al registro <span style={{opacity:0.6}}>(bolsa de {fmtMiles(porBolsaDe(p.n, tratActual.cultivo))} semillas)</span></>
-                                  : <>🌱 Poné la densidad en plantas/ha (ej 45.000): las bolsas para el registro se calculan solas (bolsa de {fmtMiles(porBolsaDe(p.n, tratActual.cultivo))} semillas).</>}
+                                  : String(p.dTexto || "").trim() && !/^0*$/.test(String(p.dTexto).trim())
+                                    ? <span style={{color:"#C0392B",fontWeight:600}}>⚠️ {p.dTexto} no es una densidad: escribí plantas/ha (ej 80.000). Las bolsas se calculan solas (bolsa de {fmtMiles(porBolsaDe(p.n, tratActual.cultivo))} semillas).</span>
+                                    : <>🌱 Poné la densidad en plantas/ha (ej 80.000): las bolsas para el registro se calculan solas (bolsa de {fmtMiles(porBolsaDe(p.n, tratActual.cultivo))} semillas).</>}
                               </div>
                             )}
                           </div>
