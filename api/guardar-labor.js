@@ -120,9 +120,10 @@ export default async function handler(req, res) {
 
     // 2) Si la orden ya estaba: se sacan sus filas viejas y las nuevas van en ese mismo lugar
     let filaInicio = ultimaFila + 1;
+    const meta = await sheets.spreadsheets.get({ spreadsheetId: PLANILLA_LABORES, fields: "sheets(properties(sheetId,title,gridProperties(rowCount)))" });
+    const hoja = meta.data.sheets.find(h => h.properties.title === HOJA).properties;
+    const sheetId = hoja.sheetId;
     if (previas.length) {
-      const meta = await sheets.spreadsheets.get({ spreadsheetId: PLANILLA_LABORES, fields: "sheets(properties(sheetId,title))" });
-      const sheetId = meta.data.sheets.find(h => h.properties.title === HOJA).properties.sheetId;
       filaInicio = previas[0];
       const pedidos = previas.slice().sort((x, y) => y - x).map(f => ({
         deleteDimension: { range: { sheetId, dimension: "ROWS", startIndex: f - 1, endIndex: f } },
@@ -134,6 +135,13 @@ export default async function handler(req, res) {
     if (idOrden) await sheets.spreadsheets.values.update({ spreadsheetId: PLANILLA_LABORES, range: `${HOJA}!M1:P1`, valueInputOption: "RAW", requestBody: { values: [["orden", "dosis", "principio activo", "HRAC"]] } });
     const filaFin = filaInicio + filas.length - 1;
     const rango = `${HOJA}!A${filaInicio}:P${filaFin}`;
+    // La hoja tiene un máximo de filas: si no alcanzan, se agregan (con margen, para no hacerlo en cada guardado)
+    const filasHoja = (hoja.gridProperties?.rowCount || 0) + (previas.length ? filas.length - previas.length : 0);
+    if (filaFin > filasHoja) {
+      await sheets.spreadsheets.batchUpdate({ spreadsheetId: PLANILLA_LABORES, requestBody: { requests: [
+        { appendDimension: { sheetId, dimension: "ROWS", length: filaFin - filasHoja + 500 } },
+      ] } });
+    }
 
     // 3) Escribir con update en posición explícita
     await sheets.spreadsheets.values.update({
