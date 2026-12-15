@@ -182,19 +182,39 @@ const anchoP = poly => Math.max(...poly.map(p=>p[0]))-Math.min(...poly.map(p=>p[
 const altoPoly = poly => Math.max(...poly.map(p=>p[1]))-Math.min(...poly.map(p=>p[1]));
 // Tamaño de la etiqueta de un lote en los mapas de la orden: lo más grande que entre (nombre + ha en dos renglones),
 // para que se lea bien en el teléfono. k = unidades del plano por "punto" de pantalla.
-// Devuelve {fs, l1, l2, l3}: renglón 1 = número de lote, 2 = ha (letra 0,72), 3 = sector si el lote está dividido (0,5).
+// Devuelve {fs, l1, l2, l3, l4, dy}: renglón 1 = número de lote, 2 = ha (letra 0,72), 3 = sector si el lote está
+// dividido (0,5), 4 = cultivo de la campaña según la rotación (0,55). dy sube el bloque para que quede centrado.
 // Los lotes pintados van más grandes que el resto.
-const etiquetaLote = (u, k, destacado) => {
+const etiquetaLote = (u, k, destacado, cultivo = "") => {
   const l1 = u.dividido ? String(u.label).replace(` ${u.nombre}`, "").trim() || u.label : String(u.label);
   const l2 = u.ha > 0 ? `${u.ha} ha` : "";
   const l3 = u.dividido ? u.nombre : "";   // el sector va en un tercer renglón chico
+  const l4 = String(cultivo || "").toUpperCase();
   // cajaEtq: lugar útil para la etiqueta en lotes con forma rara (en L, en T)
   const w = (u.cajaEtq?.[0] ?? anchoP(u.poly)) * 0.85, h = (u.cajaEtq?.[1] ?? altoPoly(u.poly)) * 0.85;
-  const alto = l3 ? 2.35 : l2 ? 1.85 : 1.1;
+  const alto = (l3 ? 2.35 : l2 ? 1.85 : 1.1) + (l4 ? 0.6 : 0);
   const fs = Math.min(w / (Math.max(1.5, l1.length) * 0.6), l2 ? w / (l2.length * 0.58 * 0.72) : 1e9,
-    l3 ? w / (l3.length * 0.58 * 0.5) : 1e9, h / alto, (destacado ? 32 : u.monte ? 13 : 22) * k);
-  return {fs: Math.max(7*k, fs), l1, l2, l3};
+    l3 ? w / (l3.length * 0.58 * 0.5) : 1e9, l4 ? w / (l4.length * 0.58 * 0.55) : 1e9, h / alto, (destacado ? 32 : u.monte ? 13 : 22) * k);
+  return {fs: Math.max(7*k, fs), l1, l2, l3, l4, dy: -((l3 ? 0.28 : 0) + (l4 ? 0.3 : 0))};
 };
+// Etiqueta de un lote en el mapa (número, ha, sector y cultivo), igual en el mapa de edición y en el impreso
+function EtiquetaLoteSvg({u, k, pintado, cx, cy, cultivo, variable}){
+  const {fs, l1, l2, l3, l4, dy} = etiquetaLote(u, k, pintado, cultivo);
+  const y = v => cy + (v + dy) * fs;
+  const color = pintado ? "#FFF" : TINTA;
+  const borde = pintado ? {paintOrder:"stroke",stroke:"rgba(0,0,0,0.35)",strokeWidth:fs*0.12} : {};
+  let fila = 0.8;   // renglón de las ha
+  const yL3 = l3 ? (fila += 0.55) : null, yL4 = l4 ? (fila += 0.6) : null;
+  return (
+    <g style={{pointerEvents:"none"}}>
+      <text x={cx} y={y(l2 ? -0.05 : 0.35)} fontSize={fs} fontWeight="800" textAnchor="middle" fill={color} opacity={pintado?1:0.6} style={borde}>{l1}</text>
+      {l2 && <text x={cx} y={y(0.8)} fontSize={fs*0.72} fontWeight="700" textAnchor="middle" fill={color} opacity={pintado?1:0.55} style={borde}>{l2}</text>}
+      {l3 && <text x={cx} y={y(yL3)} fontSize={fs*0.5} fontWeight="700" textAnchor="middle" fill={color} opacity={pintado?1:0.55} style={borde}>{l3}</text>}
+      {l4 && <text x={cx} y={y(yL4)} fontSize={fs*0.55} fontWeight="700" textAnchor="middle" fill={color} opacity={pintado?0.95:0.5} style={borde}>{l4}</text>}
+      {pintado && variable && <text x={cx} y={y(fila + 0.75)} fontSize={fs*0.6} fontWeight="800" textAnchor="middle" fill="#fff" style={{paintOrder:"stroke",stroke:"#1E5FA8",strokeWidth:fs*0.15}}>VARIABLE</text>}
+    </g>
+  );
+}
 
 // ── Geometría para dividir lotes ─────────────────────────────
 const areaPoly = poly => {
@@ -5788,14 +5808,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                             fill={pint?COLORES_APP[idx]:"#FFFFFF"} fillOpacity={pint?0.85:1}
                             stroke={enDiv?"#C0392B":TINTA} strokeWidth={(enDiv?3:pint?2.2:1.2)*k}
                             strokeDasharray={enDiv?`${5*k} ${3*k}`:undefined}/>
-                          <g style={{pointerEvents:"none"}}>
-                            {(() => { const {fs, l1, l2, l3} = etiquetaLote(u, k, pint), borde = pint ? {paintOrder:"stroke",stroke:"rgba(0,0,0,0.35)",strokeWidth:fs*0.12} : {};
-                              return <>
-                                <text x={cx} y={cy+(l2?-0.05:0.35)*fs} fontSize={fs} fontWeight="800" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.6} style={borde}>{l1}</text>
-                                {l2&&<text x={cx} y={cy+0.8*fs} fontSize={fs*0.72} fontWeight="700" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.55} style={borde}>{l2}</text>}
-                                {l3&&<text x={cx} y={cy+1.35*fs} fontSize={fs*0.5} fontWeight="700" textAnchor="middle" fill={pint?"#FFF":TINTA} opacity={pint?1:0.55} style={borde}>{l3}</text>}
-                              </>; })()}
-                          </g>
+                          <EtiquetaLoteSvg u={u} k={k} pintado={pint} cx={cx} cy={cy} cultivo={cultivoDe(campoSel, u.loteId)}/>
                         </g>;
                       })}
                       {/* puntos del corte en curso */}
@@ -6003,7 +6016,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                                 return (
                                   <div key={tIdx} style={{display:"flex",alignItems:"center",gap:5}}>
                                     <svg width="14" height="14" style={{flexShrink:0}}><rect width="14" height="14" fill={COLORES_APP[Number(tIdx)]} stroke={TINTA} strokeWidth="1"/></svg>
-                                    <span><b>T{Number(tIdx)+1}</b>{t?.etiqueta?` · ${t.etiqueta}`:""}{t?.cultivo?` · ${t.cultivo}`:""} — lote{lotes.length>1?"s":""} {lotes.map(l=>l.label).join(", ")} ({fmt(haT)} ha)</span>
+                                    <span><b>T{Number(tIdx)+1}</b>{t?.etiqueta?` · ${t.etiqueta}`:""}{t?.cultivo?` · ${t.cultivo}`:""} — lote{lotes.length>1?"s":""} {lotes.map(l=>`${l.label} (${l.ha} ha${cultivoDe(campo.id, l.loteId) ? ` · ${cultivoDe(campo.id, l.loteId)}` : ""})`).join(", ")} ({fmt(haT)} ha)</span>
                                   </div>
                                 );
                               })}
@@ -6024,14 +6037,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                                       fillOpacity={pintado?0.85:1}
                                       stroke={TINTA}
                                       strokeWidth={(pintado?2:1)*kk}/>
-                                    {(() => { const {fs, l1, l2, l3} = etiquetaLote(u, kk, pintado), borde = pintado ? {paintOrder:"stroke",stroke:"rgba(0,0,0,0.35)",strokeWidth:fs*0.12} : {};
-                                      return (
-                                      <g style={{pointerEvents:"none"}}>
-                                        <text x={cx} y={cy+(l2?-0.05:0.35)*fs} fontSize={fs} fontWeight="800" textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?1:0.6} style={borde}>{l1}</text>
-                                        {l2 && <text x={cx} y={cy+0.8*fs} fontSize={fs*0.72} fontWeight="700" textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?1:0.55} style={borde}>{l2}</text>}
-                                        {l3 && <text x={cx} y={cy+1.35*fs} fontSize={fs*0.5} fontWeight="700" textAnchor="middle" fill={pintado?"#fff":TINTA} opacity={pintado?1:0.55} style={borde}>{l3}</text>}
-                                        {pintado && esVar(u.key) && <text x={cx} y={cy+(l3?1.9:1.6)*fs} fontSize={fs*0.6} fontWeight="800" textAnchor="middle" fill="#fff" style={{paintOrder:"stroke",stroke:"#1E5FA8",strokeWidth:fs*0.15}}>VARIABLE</text>}
-                                      </g>); })()}
+                                    <EtiquetaLoteSvg u={u} k={kk} pintado={pintado} cx={cx} cy={cy} cultivo={cultivoDe(campo.id, u.loteId)} variable={esVar(u.key)}/>
                                   </g>
                                 );
                               })}
@@ -6049,13 +6055,13 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
                       unidadesDe(c.id).forEach(l => {
                         if(pintura[l.key] === t.idx) {
                           if(!camposDelTrat[c.id]) camposDelTrat[c.id] = {campo: c, lotes: []};
-                          camposDelTrat[c.id].lotes.push({label: l.label, ha: l.ha, key: l.key});
+                          camposDelTrat[c.id].lotes.push({label: l.label, ha: l.ha, key: l.key, cv: cultivoDe(c.id, l.loteId)});
                         }
                       });
                     });
                     return Object.values(camposDelTrat).map(({campo: c, lotes: lotesC}) => {
                       const haC = lotesC.reduce((s,x) => s+x.ha, 0);
-                      const lotesLabel = lotesC.map(x => esVar(x.key) ? `${x.label} (VAR)` : x.label).join(", ");
+                      const lotesLabel = lotesC.map(x => `${x.label} (${x.ha} ha${x.cv ? ` · ${x.cv}` : ""})${esVar(x.key) ? " VAR" : ""}`).join(", ");
                       const cantC = p => lotesC.reduce((s, x) => s + dosisLote(x.key, p) * x.ha, 0);
                       const costoC = t.filasActivas.reduce((s,p) => s + cantC(p)*(p.p||0), 0);
                       const lotesVar = lotesC.filter(x => esVar(x.key)), lotesFijos = lotesC.filter(x => !esVar(x.key));
