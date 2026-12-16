@@ -989,6 +989,8 @@ const PRODUCTOS_BASE = [
   {n:"Herb. Flumioxazin 48% x 5 Lt", cat:"HER", u:"L", p:19.0, prov:"QUEMU"},
   {n:"Flurocloridona 25 %", cat:"HER", u:"L", p:14.0, prov:"QUEMU"},
   {n:"Fluroxipir 48%", cat:"HER", u:"L", p:28.5, prov:"QUEMU"},
+  {n:"Herb. Fluroxipir 28.8% x Lt", cat:"HER", u:"L", p:13.4, prov:"QUEMU"},   // factura FC 0013-00064870 (26/10/2026)
+  {n:"Clorimuron 25% WDG", cat:"HER", u:"kg", p:23.0, prov:"QUEMU"},           // factura FC 0013-00064870 (26/10/2026)
   {n:"Glufosinato de Amonio 20% x 20 Lt", cat:"HER", u:"L", p:4.1, prov:"QUEMU"},
   {n:"Haloxifop 54% x 5 Lt", cat:"HER", u:"L", p:25.43, prov:"QUEMU"},
   {n:"Acetoclor HARNESS x 20 Lt", cat:"HER", u:"L", p:7.2, prov:"QUEMU"},
@@ -998,6 +1000,7 @@ const PRODUCTOS_BASE = [
   {n:"Metsulfuron Metil 60 %", cat:"HER", u:"L", p:50.0, prov:"QUEMU"},
   {n:"Paraquat 27.6% x 20 Lt", cat:"HER", u:"L", p:2.95, prov:"QUEMU"},
   {n:"Picloram 27.7 % x 5 Lt", cat:"HER", u:"L", p:7.5, prov:"QUEMU"},
+  {n:"Fert. Urea Granulada granel (Quemú)", cat:"FERT", u:"kg", p:0.65, prov:"QUEMU"},   // factura FC 0013-00066213 (24/11/2026), planta c/logística
   {n:"Trifluralina 60% x 20 Its", cat:"HER", u:"L", p:17.83, prov:"QUEMU"},
   {n:"Safiufenacil HEAT x 350 g", cat:"HER", u:"L", p:313.0, prov:"QUEMU"},
   {n:"S-Metolaclor x Lt", cat:"HER", u:"L", p:6.5, prov:"QUEMU"},
