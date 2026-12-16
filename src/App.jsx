@@ -979,17 +979,17 @@ const PRODUCTOS_BASE = [
   {n:"2,4 DB x 20 Lt", cat:"HER", u:"L", p:13.2, prov:"QUEMU"},
   {n:"2,4 D ENLIST x 20 Lt", cat:"HER", u:"L", p:5.42, prov:"QUEMU"},
   {n:"Atrazina 90 % solida x 15 kg", cat:"HER", u:"kg", p:5.95, prov:"QUEMU"},   // factura FC 0013-00066462 (27/11/2026)
-  {n:"Carfentrazonex 1 Lt", cat:"HER", u:"L", p:106.0, prov:"QUEMU"},
+  {n:"Carfentrazonex 1 Lt", cat:"HER", u:"L", p:90.0, prov:"QUEMU"},   // factura FC 0013-00065381 (04/11/2026)
   {n:"CLEARSOL DF P/ 12 HAS", cat:"HER", u:"L", p:131.0, prov:"QUEMU"},   // factura FC 0013-00066138 (24/11/2026), por pack
   {n:"Herb. Cletodim 24 % x 20 Lt", cat:"HER", u:"L", p:6.4, prov:"QUEMU"},   // factura FC 0013-00066138 (24/11/2026)
   {n:"Herb. Clopyralid x 5 Lt", cat:"HER", u:"L", p:35.8, prov:"QUEMU"},
   {n:"Dicamba 70.8 % Duranor Avance x Lt", cat:"HER", u:"L", p:7.1, prov:"QUEMU"},
   {n:"Dicamba 57.7 % x Lt", cat:"HER", u:"L", p:7.6, prov:"QUEMU"},   // factura FC 0013-00066081 (20/11/2026)
   {n:"Herb. FINESSE WG x KG", cat:"HER", u:"kg", p:333.5, prov:"QUEMU"},
-  {n:"Flumetsulam x 5 Lt", cat:"HER", u:"L", p:25.5, prov:"QUEMU"},
+  {n:"Flumetsulam x 5 Lt", cat:"HER", u:"L", p:23.64, prov:"QUEMU"},   // factura FC 0013-00058916 (17/03/2026)
   {n:"Herb. Flumioxazin 48% x 5 Lt", cat:"HER", u:"L", p:19.0, prov:"QUEMU"},
-  {n:"Flurocloridona 25 %", cat:"HER", u:"L", p:14.0, prov:"QUEMU"},
-  {n:"Fluroxipir 48%", cat:"HER", u:"L", p:28.5, prov:"QUEMU"},
+  {n:"Flurocloridona 25 %", cat:"HER", u:"L", p:12.6, prov:"QUEMU"},   // factura FC 0013-00065381 (04/11/2026)
+  {n:"Fluroxipir 48%", cat:"HER", u:"L", p:18.4, prov:"QUEMU"},   // factura FC 0013-00065381 (04/11/2026), Herb. Fluroxipir 48% x 5 Lt
   {n:"Herb. Fluroxipir 28.8% x Lt", cat:"HER", u:"L", p:13.4, prov:"QUEMU"},   // factura FC 0013-00064870 (26/10/2026)
   {n:"Clorimuron 25% WDG", cat:"HER", u:"kg", p:23.0, prov:"QUEMU"},           // factura FC 0013-00064870 (26/10/2026)
   {n:"2,4 D Etilhexilico 102.5%", cat:"HER", u:"L", p:5.3, prov:"QUEMU"},       // factura FC 0013-00058833 (13/03/2026)
@@ -1000,8 +1000,8 @@ const PRODUCTOS_BASE = [
   {n:"Herb. IMATRON x 5 Lt", cat:"HER", u:"L", p:41.0, prov:"QUEMU"},
   {n:"Imazetapir 10.6 % x 20 Lt", cat:"HER", u:"L", p:5.5, prov:"QUEMU"},
   {n:"Herb. MAYORAL x 5 Lt", cat:"HER", u:"L", p:43.0, prov:"QUEMU"},
-  {n:"Metsulfuron Metil 60 %", cat:"HER", u:"L", p:50.0, prov:"QUEMU"},
-  {n:"Paraquat 27.6% x 20 Lt", cat:"HER", u:"L", p:2.95, prov:"QUEMU"},
+  {n:"Metsulfuron Metil 60 %", cat:"HER", u:"kg", p:30.0, prov:"QUEMU"},   // factura FC 0013-00058833 (13/03/2026), en kilos
+  {n:"Paraquat 27.6% x 20 Lt", cat:"HER", u:"L", p:3.5, prov:"QUEMU"},   // factura FC 0013-00065543 (10/11/2026)
   {n:"Picloram 27.7 % x 5 Lt", cat:"HER", u:"L", p:7.5, prov:"QUEMU"},
   {n:"Fert. Urea Granulada granel (Quemú)", cat:"FERT", u:"kg", p:0.65, prov:"QUEMU"},   // factura FC 0013-00066213 (24/11/2026), planta c/logística
   {n:"Fert. Sausor granel (Quemú)", cat:"FERT", u:"kg", p:0.817, prov:"QUEMU"},   // factura FC 0013-00066117 (24/11/2026), planta c/logística
@@ -1092,7 +1092,7 @@ const PRODUCTOS_BASE = [
   {n:"MAP LARTY", cat:"FERT", u:"kg", p:0.95},
   {n:"MAP AZURADO NUTRIEN", cat:"FERT", u:"kg", p:0.937},
   {n:"DAP-S NUTRIEN", cat:"FERT", u:"kg", p:0.919},
-  {n:"NITROCOMPLEX", cat:"FERT", u:"kg", p:0.99},
+  {n:"NITROCOMPLEX", cat:"FERT", u:"kg", p:1.06},   // factura FC 0013-00064930 (28/10/2026), granel planta c/logística
   {n:"SJ NUTRIEN", cat:"FERT", u:"kg", p:0.716},
   {n:"Nutrimap", cat:"FERT", u:"kg", p:0.76},
   {n:"ADV 5505 CL B2", cat:"SEM", u:"bolsa", p:280},
