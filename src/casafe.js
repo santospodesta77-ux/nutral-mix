@@ -12,11 +12,12 @@ const ALIAS_PA = [
   [/CONTROLMAX|ROUNDUP|TOUCHDOWN|SULFOSATO|PANZER|GLIFOSATO|GLYPHOSATE/, ["254"]],
   [/ENLIST|COLINA/, ["941"]],
   [/2[ ,.-]*4[ -]*DB|VENCEWEED/, ["4"]],
-  [/VOLERIS|\bLV\b.*2[ ,.-]*4|2[ ,.-]*4.*\bLV\b|ETILEXIL/, ["992"]],
+  [/VOLERIS|\bLV\b.*2[ ,.-]*4|2[ ,.-]*4.*\bLV\b|ETILH?EXIL/, ["992"]],
   [/2[ ,.-]*4[ -]*D.*(97|ESTER|ÉSTER)|HERBIFEN/, ["943"]],
   [/POWERSPRAY|POWERSRAY|2[ ,.-]*4[ -]*D(?!B)/, ["1010"]],
   [/ACURON UNO|BORJA(?! PACK)|BICICLOPIRONA/, ["922"]],
   [/ADENGO/, ["766"]],
+  [/^(?!.*(\+|TIAMET|LUFEN|CLORANT|AMPLIGO|ENGEO|AGNEO|ARIETE|TIALOXIN)).*\bLAMBDA\b/, ["287"]],   // lambdacialotrina sola
   [/AXIAL/, ["623"]],
   [/BRUCIA|TOLPIRALATE/, ["972"]],
   [/CONVEY|TOPRAMEZONE/, ["661"]],
