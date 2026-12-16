@@ -1006,6 +1006,7 @@ const PRODUCTOS_BASE = [
   {n:"Fert. Urea Granulada granel (Quemú)", cat:"FERT", u:"kg", p:0.65, prov:"QUEMU"},   // factura FC 0013-00066213 (24/11/2026), planta c/logística
   {n:"Fert. Sausor granel (Quemú)", cat:"FERT", u:"kg", p:0.817, prov:"QUEMU"},   // factura FC 0013-00066117 (24/11/2026), planta c/logística
   {n:"NUTRIMAX", cat:"FERT", u:"kg", p:0.898, prov:"QUEMU"},   // factura FC 0013-00066782 (04/12/2026), granel planta c/logística
+  {n:"Nitromag z", cat:"FERT", u:"kg", p:0.64, prov:"QUEMU"},   // factura FC 0013-00064153 (06/10/2026), granel planta c/logística
   {n:"Trifluralina 60% x 20 Its", cat:"HER", u:"L", p:17.83, prov:"QUEMU"},
   {n:"Safiufenacil HEAT x 350 g", cat:"HER", u:"L", p:313.0, prov:"QUEMU"},
   {n:"S-Metolaclor x Lt", cat:"HER", u:"L", p:6.8, prov:"QUEMU"},   // factura FC 0013-00066462 (27/11/2026)

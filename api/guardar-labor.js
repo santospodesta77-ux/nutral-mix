@@ -16,6 +16,7 @@
 
 import { google } from "googleapis";
 import { claveOk } from "./_clave.js";
+import { leerUsuarios } from "./_acceso.js";
 
 const PLANILLA_LABORES = "1JpAA6bCl_uhizVO4jOVBEs34RRlNuAVHKr8kSFRm5ro";
 const HOJA = "registro";
@@ -43,11 +44,44 @@ function getAuth() {
   ]);
 }
 
+// ── Mantenimiento del registro (sólo con la clave de administrador o la del conector) ──
+//   GET  ?registro=1                         → { filas: [[A..P], …] } (fila 1 = encabezado)
+//   POST {accion:"repreciar", cambios:[{fila, producto, precio, costo}]}
+//        → corrige J (precio) y K ($us totales) de esas filas, sólo si la columna F sigue siendo ese producto
+async function claveMantenimiento(req) {
+  const clave = String(req.headers["x-clave"] || "").trim();
+  if (!clave) return false;
+  if (process.env.APP_CLAVE && clave === process.env.APP_CLAVE) return true;
+  return (await leerUsuarios()).some(u => u.activo && u.clave === clave && u.tipo === "conector");
+}
+
+async function mantenimiento(req, res, sheets) {
+  if (!(await claveMantenimiento(req))) return res.status(403).json({ error: "Hace falta la clave de administrador o del conector." });
+  const r = await sheets.spreadsheets.values.get({ spreadsheetId: PLANILLA_LABORES, range: `${HOJA}!A1:P20000` });
+  const filas = r.data.values || [];
+  if (req.method === "GET") return res.status(200).json({ filas });
+  const cambios = Array.isArray(req.body?.cambios) ? req.body.cambios : [];
+  const datos = [], saltados = [];
+  for (const c of cambios) {
+    const f = Number(c.fila);
+    const actual = String(filas[f - 1]?.[5] ?? "").trim();
+    if (!(f >= 2) || actual !== String(c.producto).trim() || !(Number(c.precio) >= 0)) { saltados.push({ fila: f, esperado: c.producto, actual }); continue; }
+    datos.push({ range: `${HOJA}!J${f}:K${f}`, values: [[fmtNum(Number(c.precio), 3).replace(/0$/, ""), fmtNum(Number(c.costo), 1)]] });
+  }
+  for (let i = 0; i < datos.length; i += 500)
+    await sheets.spreadsheets.values.batchUpdate({ spreadsheetId: PLANILLA_LABORES, requestBody: { valueInputOption: "USER_ENTERED", data: datos.slice(i, i + 500) } });
+  return res.status(200).json({ ok: true, aplicados: datos.length, saltados });
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-clave");
   if (req.method === "OPTIONS") return res.status(200).end();
+  if (req.query?.registro || req.body?.accion === "repreciar") {
+    try { return await mantenimiento(req, res, google.sheets({ version: "v4", auth: getAuth() })); }
+    catch (e) { console.error(e); return res.status(500).json({ error: e.message || String(e) }); }
+  }
   if (!(await claveOk(req, res))) return;
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
