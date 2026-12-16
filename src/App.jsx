@@ -991,6 +991,8 @@ const PRODUCTOS_BASE = [
   {n:"Fluroxipir 48%", cat:"HER", u:"L", p:28.5, prov:"QUEMU"},
   {n:"Herb. Fluroxipir 28.8% x Lt", cat:"HER", u:"L", p:13.4, prov:"QUEMU"},   // factura FC 0013-00064870 (26/10/2026)
   {n:"Clorimuron 25% WDG", cat:"HER", u:"kg", p:23.0, prov:"QUEMU"},           // factura FC 0013-00064870 (26/10/2026)
+  {n:"2,4 D Etilhexilico 102.5%", cat:"HER", u:"L", p:5.3, prov:"QUEMU"},       // factura FC 0013-00058833 (13/03/2026)
+  {n:"Insect. Lambda 25% x 1 Lt", cat:"INS", u:"L", p:26.16, prov:"QUEMU"},     // factura FC 0013-00058916 (17/03/2026)
   {n:"Glufosinato de Amonio 20% x 20 Lt", cat:"HER", u:"L", p:4.1, prov:"QUEMU"},
   {n:"Haloxifop 54% x 5 Lt", cat:"HER", u:"L", p:25.43, prov:"QUEMU"},
   {n:"Acetoclor HARNESS x 20 Lt", cat:"HER", u:"L", p:7.2, prov:"QUEMU"},
@@ -1001,6 +1003,7 @@ const PRODUCTOS_BASE = [
   {n:"Paraquat 27.6% x 20 Lt", cat:"HER", u:"L", p:2.95, prov:"QUEMU"},
   {n:"Picloram 27.7 % x 5 Lt", cat:"HER", u:"L", p:7.5, prov:"QUEMU"},
   {n:"Fert. Urea Granulada granel (Quemú)", cat:"FERT", u:"kg", p:0.65, prov:"QUEMU"},   // factura FC 0013-00066213 (24/11/2026), planta c/logística
+  {n:"Fert. Sausor granel (Quemú)", cat:"FERT", u:"kg", p:0.83, prov:"QUEMU"},   // factura FC 0013-00060320 (11/05/2026)
   {n:"Trifluralina 60% x 20 Its", cat:"HER", u:"L", p:17.83, prov:"QUEMU"},
   {n:"Safiufenacil HEAT x 350 g", cat:"HER", u:"L", p:313.0, prov:"QUEMU"},
   {n:"S-Metolaclor x Lt", cat:"HER", u:"L", p:6.5, prov:"QUEMU"},
@@ -1079,6 +1082,7 @@ const PRODUCTOS_BASE = [
   {n:"Gr PP (siembra girasol)", cat:"LABOR", u:"ha", p:58},
   {n:"Sj 2da (siembra soja de segunda)", cat:"LABOR", u:"ha", p:55},
   {n:"Mz Fert (siembra fertilizada maiz)", cat:"LABOR", u:"ha", p:55},
+  {n:"Fertilización Invezta (Quemú)", cat:"LABOR", u:"ha", p:8},   // factura FC 0013-00064344 (14/10/2026)
   {n:"Gr Fert (siembra fertilizada girasol)", cat:"LABOR", u:"ha", p:55},
   {n:"Sj FERT (siembra fertilizada soja)", cat:"LABOR", u:"ha", p:60},
   {n:"Fina fert (siembra fertilizada fina)", cat:"LABOR", u:"ha", p:57},
