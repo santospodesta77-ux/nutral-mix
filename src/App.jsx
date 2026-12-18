@@ -6531,18 +6531,27 @@ function VistaPreguntas({lector}){
   const hablar = (t, alTerminar) => {
     if(!hayVoz || !t){ alTerminar?.(); return; }
     try {
-      window.speechSynthesis.cancel();
+      const ss = window.speechSynthesis;
+      ss.cancel();
       const limpio = t.replace(/[*_#`>]/g, "").replace(/U\$S/g, "dólares").replace(/\/ha\b/g, " por hectárea").replace(/\n\s*-\s*/g, ". ");
       // en partes de una o dos frases: Chrome corta los textos largos a los ~15 segundos
       const partes = limpio.match(/[^.!?\n]+[.!?]*/g)?.map(x => x.trim()).filter(Boolean) || [limpio];
       const voces = window.speechSynthesis.getVoices();
       const voz = voces.find(v => /es[-_]AR/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
-      partes.forEach((parte, i) => {
-        const u = new SpeechSynthesisUtterance(parte); u.lang = "es-AR"; u.voice = voz;
-        if(i === partes.length - 1){ u.onend = () => alTerminar?.(); u.onerror = () => alTerminar?.(); }
-        window.speechSynthesis.speak(u);
-      });
+      setTimeout(() => {
+        try { ss.resume(); } catch {}
+        partes.forEach((parte, i) => {
+          const u = new SpeechSynthesisUtterance(parte); u.lang = "es-AR"; if(voz) u.voice = voz;
+          if(i === partes.length - 1){ u.onend = () => alTerminar?.(); u.onerror = () => alTerminar?.(); }
+          ss.speak(u);
+        });
+      }, 120);
     } catch { alTerminar?.(); }
+  };
+  // Los teléfonos sólo dejan hablar a la página si el primer audio sale de un toque: se "destraba" ahí
+  const destrabarVoz = frase => {
+    if(!hayVoz) return;
+    try { const ss = window.speechSynthesis; ss.cancel(); ss.resume(); const u = new SpeechSynthesisUtterance(frase || " "); u.lang = "es-AR"; if(!frase) u.volume = 0; ss.speak(u); } catch {}
   };
   const enviar = async (pregunta, porVoz = false) => {
     const q = String(pregunta ?? texto).trim();
@@ -6584,7 +6593,16 @@ function VistaPreguntas({lector}){
     setFase("escuchando");
     try { r.start(); } catch { setTimeout(escucharVoz, 400); }
   };
-  const entrarVoz = () => { if(!SR) return; try { window.speechSynthesis?.cancel(); } catch {} modoVozRef.current = true; setModoVoz(true); escucharVoz(); };
+  const entrarVoz = () => {
+    if(!SR) return;
+    modoVozRef.current = true; setModoVoz(true); setFase("hablando");
+    destrabarVoz("Te escucho.");
+    // empezar a escuchar cuando termina el "Te escucho" (con tope, por si el teléfono no avisa)
+    let listo = false; const seguir = () => { if(!listo){ listo = true; if(modoVozRef.current) escucharVoz(); } };
+    const ss = window.speechSynthesis; const t0 = Date.now();
+    const vigilar = () => { if(listo) return; if(!ss?.speaking || Date.now() - t0 > 2500) seguir(); else setTimeout(vigilar, 150); };
+    setTimeout(vigilar, 400);
+  };
   const salirVoz = aviso => {
     modoVozRef.current = false; setModoVoz(false); setFase(null);
     try { reco.current?.abort(); window.speechSynthesis?.cancel(); } catch {}
@@ -6594,16 +6612,16 @@ function VistaPreguntas({lector}){
   const dictar = () => {
     if(!SR) return;
     if(escuchando){ reco.current?.stop(); return; }
-    try { window.speechSynthesis?.cancel(); } catch {}
+    destrabarVoz();
     const r = new SR(); reco.current = r;
     r.lang = "es-AR"; r.interimResults = true; r.continuous = false;
     let final = "";
     r.onresult = ev => { let parcial = ""; for(let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if(ev.results[i].isFinal) final += t; else parcial += t; } setTexto((final + parcial).trim()); };
     r.onerror = () => setEscuchando(false);
-    r.onend = () => { setEscuchando(false); if(final.trim()) enviar(final.trim()); };
+    r.onend = async () => { setEscuchando(false); if(final.trim()){ const resp = await enviar(final.trim()); if(resp && !leerVoz) hablar(resp); } };
     setEscuchando(true); r.start();
   };
-  const cambiarVoz = () => { const v = !leerVoz; setLeerVoz(v); try { localStorage.setItem("smix_preguntas_voz", v ? "1" : "0"); } catch {} if(!v) try { window.speechSynthesis.cancel(); } catch {} };
+  const cambiarVoz = () => { const v = !leerVoz; setLeerVoz(v); try { localStorage.setItem("smix_preguntas_voz", v ? "1" : "0"); } catch {} if(v) destrabarVoz("Listo, leo las respuestas."); else try { window.speechSynthesis.cancel(); } catch {} };
   const burbuja = m => ({alignSelf: m.rol === "usuario" ? "flex-end" : "flex-start", maxWidth:"85%", padding:"9px 13px", borderRadius:12, fontSize:14, lineHeight:1.5, whiteSpace:"pre-wrap",
     background: m.rol === "usuario" ? TINTA : m.error ? "#FBE3E0" : "#fff", color: m.rol === "usuario" ? CREMA : m.error ? "#C0392B" : TINTA, border: m.rol === "usuario" ? "none" : "1px solid #D8D2C0"});
   return (
