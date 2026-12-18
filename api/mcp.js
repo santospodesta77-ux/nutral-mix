@@ -14,7 +14,8 @@ import monitoreoApi from "./monitoreo.js";
 import lluviasApi from "./lluvias.js";
 import casafeApi from "./casafe.js";
 import compartidoApi from "./compartido.js";
-import { leerUsuarios } from "./_acceso.js";
+import { leerUsuarios, acceso } from "./_acceso.js";
+import Anthropic from "@anthropic-ai/sdk";
 import * as CF from "../src/casafe.js";
 import CAMPOS from "./_campos.js";   // lo genera scripts/exportar-campos.mjs en cada build
 
@@ -103,7 +104,7 @@ const HERRAMIENTAS = [
     annotations: { readOnlyHint: true },
     async run(a, ctx) {
       const d = await datosApp(ctx.host).catch(() => null);
-      const lista = a.campo ? [buscarCampo(a.campo)] : CAMPOS;
+      const lista = (a.campo ? [buscarCampo(a.campo)] : CAMPOS).filter(c => ctx.puedeCampo(c.id));
       return lista.map(c => `${c.nombre} (${c.lotes.reduce((s, l) => s + l.ha, 0)} ha): ` +
         c.lotes.map(l => `${l.label} ${l.ha} ha${cultivoPlan(d, c, l) ? ` ${cultivoPlan(d, c, l)}` : ""}`).join(" · ")).join("\n");
     },
@@ -115,9 +116,9 @@ const HERRAMIENTAS = [
       desde: txt("Fecha desde, AAAA-MM-DD (opcional)"), hasta: txt("Fecha hasta, AAAA-MM-DD (opcional)"),
       limite: { type: "integer", minimum: 1, maximum: 50, description: "Cuántos mostrar (por defecto 10)" } }),
     annotations: { readOnlyHint: true },
-    async run(a) {
+    async run(a, ctx) {
       const campo = a.campo ? buscarCampo(a.campo) : null, lote = campo && a.lote ? buscarLote(campo, a.lote) : null;
-      let ms = (await llamar(monitoreoApi)).monitoreos || [];
+      let ms = ((await llamar(monitoreoApi)).monitoreos || []).filter(m => ctx.puedeCampo(m.campo));
       if (campo) ms = ms.filter(m => m.campo === campo.id);
       if (lote) ms = ms.filter(m => norm(m.lote) === norm(lote.id) || norm(m.lote) === norm(lote.label));
       if (a.desde) ms = ms.filter(m => m.fecha >= a.desde);
@@ -180,6 +181,7 @@ const HERRAMIENTAS = [
     annotations: { readOnlyHint: true },
     async run(a, ctx) {
       const campo = buscarCampo(a.campo), lote = buscarLote(campo, a.lote), k = claveLote(campo, lote);
+      if (!ctx.puedeCampo(campo.id)) throw new ErrorUsuario(`No tenés acceso a ${campo.nombre}.`);
       const d = await datosApp(ctx.host);
       const desde = a.desde || new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
       const out = [`${campo.nombre} lote ${lote.label} (${lote.ha} ha)`];
@@ -200,10 +202,10 @@ const HERRAMIENTAS = [
     description: "Lluvias registradas por campo (mm). Sirve, por ejemplo, para saber si un residual se activó.",
     inputSchema: S({ campo: txt("Campo (opcional)"), dias: { type: "integer", minimum: 1, maximum: 365, description: "Últimos N días (por defecto 30)" } }),
     annotations: { readOnlyHint: true },
-    async run(a) {
+    async run(a, ctx) {
       const campo = a.campo ? buscarCampo(a.campo) : null;
       const desde = new Date(Date.now() - (a.dias || 30) * 864e5).toISOString().slice(0, 10);
-      const ll = ((await llamar(lluviasApi)).lluvias || []).filter(l => l.fecha >= desde && (!campo || l.campo === campo.id));
+      const ll = ((await llamar(lluviasApi)).lluvias || []).filter(l => l.fecha >= desde && (!campo || l.campo === campo.id) && ctx.puedeCampo(l.campo));
       if (!ll.length) return `Sin lluvias registradas en los últimos ${a.dias || 30} días${campo ? ` en ${campo.nombre}` : ""}.`;
       const porCampo = {};
       ll.forEach(l => { (porCampo[l.campo] = porCampo[l.campo] || []).push(l); });
@@ -296,11 +298,96 @@ async function atender(msg, ctx) {
   }
 }
 
+// ── Chat de la app ("💬 Preguntas"): Claude con las mismas herramientas ──
+// POST /api/mcp?chat=1  {historial:[{rol:"usuario"|"claude", texto}], pregunta}  (clave de la app en x-clave)
+// → {texto, herramientas:[nombres usados]}. Requiere ANTHROPIC_API_KEY en Vercel.
+const MODELO_CHAT = "claude-opus-5-5";
+const SISTEMA_CHAT = `${INSTRUCCIONES}
+- Estás dentro de la app S-MIX, en la sección Preguntas. Te pueden escribir o hablar (dictado por voz).
+- Respondé en texto simple, sin tablas ni markdown pesado: frases cortas y listas con guiones si hace falta, que se puedan leer en voz alta.
+- Usá las herramientas para buscar los datos; no inventes números. Si algo no está en los datos, decilo.
+- Antes de cargar un monitoreo, resumí lo que vas a guardar y esperá que el usuario confirme en el próximo mensaje.`;
+let clienteClaude = null;
+
+// Límite simple por IP (en memoria de cada instancia): evita que alguien gaste la clave de la API en loop
+const pedidosPorIp = new Map();
+function limitado(req) {
+  const ip = String(req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "?").split(",")[0].trim();
+  const ahora = Date.now(), lista = (pedidosPorIp.get(ip) || []).filter(t => ahora - t < 10 * 60e3);
+  lista.push(ahora); pedidosPorIp.set(ip, lista);
+  return lista.length > 40;   // más de 40 preguntas en 10 minutos
+}
+
+async function chat(req, res) {
+  const quien = await acceso(req, res);
+  if (!quien) return;
+  if (limitado(req)) return res.status(429).json({ error: "Demasiadas preguntas seguidas: esperá unos minutos." });
+  if (quien.rol === "conector") return res.status(403).json({ error: "Esa clave es sólo para el conector." });
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(501).json({ error: "Falta configurar ANTHROPIC_API_KEY en Vercel para usar Preguntas." });
+  clienteClaude = clienteClaude || new Anthropic();
+  const { historial = [], pregunta = "" } = req.body || {};
+  if (!String(pregunta).trim()) return res.status(400).json({ error: "Falta la pregunta." });
+  const campos = quien.rol === "admin" ? ["*"] : (quien.campos || []);
+  const ctx = { campos, soloLectura: quien.rol !== "admin", host: req.headers["x-forwarded-host"] || req.headers.host,
+    puedeCampo: c => campos.includes("*") || campos.includes(String(c).toUpperCase()) };
+  const herramientas = HERRAMIENTAS.filter(h => !(ctx.soloLectura && h.annotations?.readOnlyHint === false));
+  const tools = herramientas.map(h => ({ name: h.name, description: h.description, input_schema: h.inputSchema }));
+  const hoyTxt = `Hoy es ${fechaLinda(hoy())}.${ctx.soloLectura ? " Este usuario es de sólo lectura: no puede cargar monitoreos." : ""}${campos.includes("*") ? "" : ` Sólo puede ver estos campos: ${campos.join(", ")}.`}`;
+  // Historial: sólo texto (las últimas 12 intervenciones) + la pregunta nueva
+  const messages = historial.slice(-12).filter(m => String(m.texto || "").trim())
+    .map(m => ({ role: m.rol === "claude" ? "assistant" : "user", content: String(m.texto).slice(0, 4000) }));
+  while (messages.length && messages[0].role !== "user") messages.shift();
+  messages.push({ role: "user", content: String(pregunta).slice(0, 4000) });
+  const usadas = [];
+  try {
+    for (let vuelta = 0; vuelta < 8; vuelta++) {
+      const r = await clienteClaude.beta.messages.create({
+        model: MODELO_CHAT, max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"], fallbacks: "default",
+        output_config: { effort: "low" },
+        system: [{ type: "text", text: SISTEMA_CHAT, cache_control: { type: "ephemeral" } }, { type: "text", text: hoyTxt }],
+        tools, messages,
+      });
+      if (r.stop_reason === "refusal") return res.status(200).json({ texto: "No puedo responder eso.", herramientas: usadas });
+      if (r.stop_reason === "pause_turn") { messages.push({ role: "assistant", content: r.content }); continue; }
+      const llamadas = r.content.filter(b => b.type === "tool_use");
+      if (r.stop_reason !== "tool_use" || !llamadas.length) {
+        const texto = r.content.filter(b => b.type === "text").map(b => b.text).join("\n").trim();
+        return res.status(200).json({ texto: texto || (r.stop_reason === "max_tokens" ? "La respuesta quedó cortada." : "Sin respuesta."), herramientas: usadas });
+      }
+      messages.push({ role: "assistant", content: r.content });
+      const resultados = await Promise.all(llamadas.map(async b => {
+        const h = herramientas.find(x => x.name === b.name);
+        usadas.push(b.name);
+        try {
+          if (!h) throw new ErrorUsuario(`No existe la herramienta ${b.name}.`);
+          return { type: "tool_result", tool_use_id: b.id, content: await h.run(b.input || {}, ctx) };
+        } catch (e) {
+          if (!(e instanceof ErrorUsuario)) console.error(e);
+          return { type: "tool_result", tool_use_id: b.id, content: e instanceof ErrorUsuario ? e.message : `No se pudo: ${e.message || e}`, is_error: true };
+        }
+      }));
+      messages.push({ role: "user", content: resultados });
+    }
+    return res.status(200).json({ texto: "Necesité demasiados pasos para responder: probá con una pregunta más puntual.", herramientas: usadas });
+  } catch (e) {
+    console.error(e);
+    if (e instanceof Anthropic.AuthenticationError) return res.status(502).json({ error: "La clave ANTHROPIC_API_KEY no es válida." });
+    if (e instanceof Anthropic.RateLimitError) return res.status(429).json({ error: "Demasiadas preguntas seguidas: esperá un momento." });
+    if (e instanceof Anthropic.APIError) return res.status(502).json({ error: `Error de Claude (${e.status}): ${e.message}` });
+    return res.status(500).json({ error: e.message || String(e) });
+  }
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, GET, DELETE, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-clave, Mcp-Session-Id, Mcp-Protocol-Version");
   if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.query?.chat) {
+    if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
+    return chat(req, res);
+  }
   const quien = await autorizar(req);
   if (!quien) return res.status(401).json({ jsonrpc: "2.0", id: null, error: { code: -32001, message: "Clave del conector incorrecta o faltante (?k=…)." } });
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).end(); }
