@@ -6517,38 +6517,80 @@ function VistaPreguntas({lector}){
   const [escuchando, setEscuchando] = useState(false);
   const [leerVoz, setLeerVoz] = useState(leerPref);
   const reco = useRef(null), finRef = useRef(null);
+  // Modo voz (manos libres): escucha → envía → lee la respuesta → vuelve a escuchar
+  const [modoVoz, setModoVoz] = useState(false);
+  const [fase, setFase] = useState(null);   // escuchando | pensando | hablando
+  const modoVozRef = useRef(false), mensajesRef = useRef([]);
+  useEffect(() => { mensajesRef.current = mensajes; }, [mensajes]);
   const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
   const hayVoz = typeof window !== "undefined" && "speechSynthesis" in window;
   useEffect(() => { finRef.current?.scrollIntoView({behavior:"smooth", block:"end"}); }, [mensajes, cargando]);
   useEffect(() => () => { try { reco.current?.abort(); window.speechSynthesis?.cancel(); } catch {} }, []);
   const NOMBRE_HERR = {campos_y_lotes:"campos y lotes", ver_monitoreos:"monitoreos", cargar_monitoreo:"carga de monitoreo", historial_lote:"historial del lote", lluvias:"lluvias", recomendar_casafe:"CASAFE", costos:"costos del registro"};
 
-  const hablar = t => {
-    if(!hayVoz || !t) return;
+  const hablar = (t, alTerminar) => {
+    if(!hayVoz || !t){ alTerminar?.(); return; }
     try {
       window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(t.replace(/[*_#`>]/g, "").replace(/\s+-\s+/g, ". "));
-      u.lang = "es-AR";
+      const limpio = t.replace(/[*_#`>]/g, "").replace(/U\$S/g, "dólares").replace(/\/ha\b/g, " por hectárea").replace(/\n\s*-\s*/g, ". ");
+      // en partes de una o dos frases: Chrome corta los textos largos a los ~15 segundos
+      const partes = limpio.match(/[^.!?\n]+[.!?]*/g)?.map(x => x.trim()).filter(Boolean) || [limpio];
       const voces = window.speechSynthesis.getVoices();
-      u.voice = voces.find(v => /es[-_]AR/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
-      window.speechSynthesis.speak(u);
-    } catch {}
+      const voz = voces.find(v => /es[-_]AR/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+      partes.forEach((parte, i) => {
+        const u = new SpeechSynthesisUtterance(parte); u.lang = "es-AR"; u.voice = voz;
+        if(i === partes.length - 1){ u.onend = () => alTerminar?.(); u.onerror = () => alTerminar?.(); }
+        window.speechSynthesis.speak(u);
+      });
+    } catch { alTerminar?.(); }
   };
-  const enviar = async pregunta => {
+  const enviar = async (pregunta, porVoz = false) => {
     const q = String(pregunta ?? texto).trim();
-    if(!q || cargando) return;
-    const historial = mensajes.filter(m => !m.error).map(m => ({rol:m.rol, texto:m.texto}));
+    if(!q || cargando) return null;
+    const historial = mensajesRef.current.filter(m => !m.error).map(m => ({rol:m.rol, texto:m.texto}));
     setMensajes(ms => [...ms, {rol:"usuario", texto:q}]); setTexto(""); setCargando(true);
     try {
-      const r = await fetch("/api/mcp?chat=1", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({historial, pregunta:q})});
+      const r = await fetch("/api/mcp?chat=1", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({historial, pregunta:q, voz:porVoz})});
       const d = await r.json().catch(() => ({}));
       if(!r.ok) throw new Error(d.error || `Error ${r.status}`);
       setMensajes(ms => [...ms, {rol:"claude", texto:d.texto, herramientas:[...new Set(d.herramientas || [])]}]);
-      if(leerVoz) hablar(d.texto);
+      if(leerVoz && !porVoz) hablar(d.texto);
+      return d.texto;
     } catch(e) {
-      setMensajes(ms => [...ms, {rol:"claude", texto:/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "Sin conexión: probá de nuevo." : e.message, error:true}]);
+      const txt = /Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "Sin conexión: probá de nuevo." : e.message;
+      setMensajes(ms => [...ms, {rol:"claude", texto:txt, error:true}]);
+      return txt;
     } finally { setCargando(false); }
   };
+  // ── Modo voz ──
+  const escucharVoz = () => {
+    if(!modoVozRef.current || !SR) return;
+    const r = new SR(); reco.current = r;
+    r.lang = "es-AR"; r.interimResults = true; r.continuous = false;
+    let final = "", fallo = false;
+    r.onresult = ev => { let parcial = ""; for(let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if(ev.results[i].isFinal) final += t; else parcial += t; } setTexto((final + parcial).trim()); };
+    r.onerror = ev => { if(/not-allowed|service-not-allowed|audio-capture/.test(ev.error)){ fallo = true; salirVoz(ev.error === "audio-capture" ? "No encuentro el micrófono." : "Hace falta permiso para usar el micrófono."); } };
+    r.onend = async () => {
+      if(!modoVozRef.current || fallo) return;
+      const q = final.trim();
+      if(!q){ escucharVoz(); return; }                                  // silencio: sigue escuchando
+      if(/^(listo|terminar|termina|chau|basta|gracias,? listo)\.?$/i.test(q)){ setTexto(""); salirVoz(); return; }
+      setFase("pensando");
+      const resp = await enviar(q, true);
+      if(!modoVozRef.current) return;
+      setFase("hablando");
+      hablar(resp, () => { if(modoVozRef.current){ setFase("escuchando"); escucharVoz(); } });
+    };
+    setFase("escuchando");
+    try { r.start(); } catch { setTimeout(escucharVoz, 400); }
+  };
+  const entrarVoz = () => { if(!SR) return; try { window.speechSynthesis?.cancel(); } catch {} modoVozRef.current = true; setModoVoz(true); escucharVoz(); };
+  const salirVoz = aviso => {
+    modoVozRef.current = false; setModoVoz(false); setFase(null);
+    try { reco.current?.abort(); window.speechSynthesis?.cancel(); } catch {}
+    if(aviso) setMensajes(ms => [...ms, {rol:"claude", texto:aviso, error:true}]);
+  };
+  useEffect(() => () => { modoVozRef.current = false; }, []);
   const dictar = () => {
     if(!SR) return;
     if(escuchando){ reco.current?.stop(); return; }
@@ -6571,11 +6613,23 @@ function VistaPreguntas({lector}){
           <div style={{fontSize:18,fontWeight:700}}>💬 Preguntas sobre los campos</div>
           <div style={{fontSize:12,opacity:0.6}}>Escribí o tocá 🎤 y preguntá. Claude busca en monitoreos, labores, lluvias, rotación, suelos y CASAFE.{lector ? " Acceso de solo lectura: no carga monitoreos." : " También puede cargar un monitoreo si se lo pedís (te lo confirma antes)."}</div>
         </div>
-        <div style={{display:"flex",gap:6}}>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}>
+          {SR && hayVoz && <button onClick={() => modoVoz ? salirVoz() : entrarVoz()} style={{padding:"6px 12px",fontSize:12.5,fontWeight:700,borderRadius:8,border:"none",background:modoVoz?"#C0392B":"#2E7D32",color:"#fff",cursor:"pointer",fontFamily:"inherit"}}>{modoVoz ? "■ Terminar modo voz" : "🎙️ Modo voz"}</button>}
           {hayVoz && <button onClick={cambiarVoz} style={{padding:"6px 10px",fontSize:12,borderRadius:8,border:"1px solid #C8C2B0",background:leerVoz?"#E3F0DA":"#fff",cursor:"pointer",fontFamily:"inherit"}}>{leerVoz ? "🔊 Leer respuestas" : "🔇 Sin voz"}</button>}
           {mensajes.length > 0 && <button onClick={() => { setMensajes([]); try { window.speechSynthesis?.cancel(); } catch {} }} style={{padding:"6px 10px",fontSize:12,borderRadius:8,border:"1px solid #C8C2B0",background:"#fff",cursor:"pointer",fontFamily:"inherit"}}>Nueva conversación</button>}
         </div>
       </div>
+      {modoVoz && (
+        <div onClick={() => { if(fase === "hablando"){ try { window.speechSynthesis.cancel(); } catch {} setFase("escuchando"); escucharVoz(); } }}
+          style={{display:"flex",alignItems:"center",gap:14,padding:"16px 18px",borderRadius:14,color:"#fff",cursor:fase==="hablando"?"pointer":"default",
+            background: fase === "escuchando" ? "#2E7D32" : fase === "pensando" ? "#B7791F" : "#1E5FA8"}}>
+          <div style={{fontSize:34,lineHeight:1}}>{fase === "escuchando" ? "🎙️" : fase === "pensando" ? "⏳" : "🔊"}</div>
+          <div>
+            <div style={{fontSize:20,fontWeight:800}}>{fase === "escuchando" ? "Escuchando…" : fase === "pensando" ? "Buscando en los datos…" : "Hablando…"}</div>
+            <div style={{fontSize:12.5,opacity:0.9}}>{fase === "escuchando" ? (texto || "Hablá cuando quieras. Decí \"listo\" para terminar.") : fase === "hablando" ? "Tocá acá para cortar y preguntar otra cosa." : "Un momento…"}</div>
+          </div>
+        </div>
+      )}
       <div style={{minHeight:300,maxHeight:"60vh",overflowY:"auto",display:"flex",flexDirection:"column",gap:8,padding:12,background:"#F8F5EC",border:"1.5px solid #D8D2C0",borderRadius:12}}>
         {mensajes.length === 0 && <div style={{display:"flex",flexDirection:"column",gap:6}}>
           <div style={{fontSize:12.5,opacity:0.6,marginBottom:2}}>Probá con:</div>
