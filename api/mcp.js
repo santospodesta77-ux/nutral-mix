@@ -16,6 +16,7 @@ import casafeApi from "./casafe.js";
 import compartidoApi from "./compartido.js";
 import { leerUsuarios, acceso } from "./_acceso.js";
 import Anthropic from "@anthropic-ai/sdk";
+import { google } from "googleapis";
 import * as CF from "../src/casafe.js";
 import CAMPOS from "./_campos.js";   // lo genera scripts/exportar-campos.mjs en cada build
 
@@ -95,6 +96,24 @@ async function activosAsignados() {
 // ── herramientas ──────────────────────────────────────────────────────
 const S = (props, req = []) => ({ type: "object", properties: props, required: req, additionalProperties: false });
 const txt = d => ({ type: "string", description: d });
+
+// Hoja "registro" de la planilla de labores: una fila por labor y una por producto, con precio y costo (U$S)
+const PLANILLA_LABORES = "1JpAA6bCl_uhizVO4jOVBEs34RRlNuAVHKr8kSFRm5ro";
+let registroCache = null;
+async function leerRegistro() {
+  if (registroCache && Date.now() - registroCache.t < 2 * 60e3) return registroCache.filas;
+  const creds = JSON.parse(process.env.GOOGLE_CREDENTIALS);
+  const auth = new google.auth.JWT(creds.client_email, null, creds.private_key, ["https://www.googleapis.com/auth/spreadsheets.readonly"]);
+  const r = await google.sheets({ version: "v4", auth }).spreadsheets.values.get({ spreadsheetId: PLANILLA_LABORES, range: "registro!A2:N20000" });
+  const n = v => { const t = String(v ?? "").trim(); if (!t) return null; const x = Number(t.replace(/\./g, "").replace(",", ".")); return isNaN(x) ? null : x; };
+  const fecha = v => { const m = String(v || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; };
+  const filas = (r.data.values || []).filter(f => f[0] && f[5]).map(f => ({ fecha: fecha(f[0]), productor: String(f[1] || "").trim(), campo: String(f[2] || "").trim(),
+    lote: String(f[3] || "").trim().replace(/,0$/, ""), producto: String(f[5] || "").trim(), dosis: n(f[6]), ha: n(f[7]), total: n(f[8]), precio: n(f[9]), costo: n(f[10]),
+    cultivo: String(f[11] || "").trim(), esLabor: !String(f[6] || "").trim() }));
+  registroCache = { t: Date.now(), filas };
+  return filas;
+}
+const usd = x => (x == null ? "—" : `U$S ${Number(x).toLocaleString("es-AR", { maximumFractionDigits: x < 100 ? 2 : 0 })}`);
 
 const HERRAMIENTAS = [
   {
@@ -176,7 +195,7 @@ const HERRAMIENTAS = [
   },
   {
     name: "historial_lote", title: "Historial del lote",
-    description: "Historial de un lote: cultivos y rindes por campaña, análisis de suelo, y las labores registradas (pulverizaciones, siembras, fertilizaciones) con productos y dosis.",
+    description: "Historial de un lote: cultivos y rindes por campaña, análisis de suelo, y las labores registradas (pulverizaciones, siembras, fertilizaciones) con productos y dosis. Para precios y costos usá la herramienta costos.",
     inputSchema: S({ campo: txt("Campo"), lote: txt("Lote"), desde: txt("Labores desde AAAA-MM-DD (por defecto, último año)") }, ["campo", "lote"]),
     annotations: { readOnlyHint: true },
     async run(a, ctx) {
@@ -194,6 +213,56 @@ const HERRAMIENTAS = [
       out.push(labores.length ? `Labores desde ${fechaLinda(desde)}:` : `Sin labores registradas desde ${fechaLinda(desde)}.`);
       labores.slice(0, 40).forEach(r => out.push(`• ${fechaLinda(r.fecha)} ${r.labor}${r.cultivo ? ` (${r.cultivo})` : ""}: ` +
         (r.productos || []).map(p => typeof p === "string" ? p : `${p.n}${p.d ? ` ${p.d}${p.u ? " " + p.u : ""}/ha` : ""}`).join(" + ")));
+      return out.join("\n");
+    },
+  },
+  {
+    name: "costos", title: "Costos de labores e insumos",
+    description: "Costos (U$S) de la planilla de registro de labores: cada labor con sus productos, dosis, cantidad, precio y costo, y totales (labores, insumos, U$S/ha). Filtrá por campo, lote, productor, fechas o producto. Usala para cualquier pregunta de cuánto se gastó.",
+    inputSchema: S({ campo: txt("Campo (opcional)"), lote: txt("Lote (opcional, requiere campo)"), productor: txt("Productor (opcional), ej. HAYDEE, ENRIQUE, MATEAN SAS"),
+      desde: txt("Desde AAAA-MM-DD (por defecto, inicio de la campaña: 1 de julio)"), hasta: txt("Hasta AAAA-MM-DD (opcional)"),
+      producto: txt("Sólo este producto o los que contengan este texto (opcional), ej. glifosato, POWERSPRAY"),
+      detalle: { type: "boolean", description: "true = listar cada labor con sus productos; false = sólo totales y ranking (por defecto true si hay lote)" } }),
+    annotations: { readOnlyHint: true },
+    async run(a, ctx) {
+      const campo = a.campo ? buscarCampo(a.campo) : null, lote = campo && a.lote ? buscarLote(campo, a.lote) : null;
+      if (campo && !ctx.puedeCampo(campo.id)) throw new ErrorUsuario(`No tenés acceso a ${campo.nombre}.`);
+      const h = hoy(), inicio = `${Number(h.slice(5, 7)) >= 7 ? h.slice(0, 4) : Number(h.slice(0, 4)) - 1}-07-01`;
+      const desde = a.desde || inicio, hasta = a.hasta || "9999";
+      const normL = x => norm(x).replace(/^LOTE /, "").replace(/ /g, "");
+      const prodTxt = a.producto ? norm(a.producto) : "";
+      let fs = (await leerRegistro()).filter(f => f.fecha >= desde && f.fecha <= hasta && ctx.puedeCampo(f.campo)
+        && (!campo || f.campo === campo.id) && (!lote || normL(f.lote) === normL(lote.label) || normL(f.lote) === normL(lote.id))
+        && (!a.productor || norm(f.productor).includes(norm(a.productor))));
+      if (prodTxt) fs = fs.filter(f => !f.esLabor && norm(f.producto).includes(prodTxt));
+      if (!fs.length) return `Sin labores en el registro con esos filtros (desde ${fechaLinda(desde)}).`;
+      const lab = fs.filter(f => f.esLabor), ins = fs.filter(f => !f.esLabor);
+      const suma = xs => xs.reduce((s, f) => s + (f.costo || 0), 0);
+      const sinPrecio = ins.filter(f => !f.precio);
+      // ha: las de las filas de labor de cada lote y fecha (no se suman las de los productos)
+      const ha = [...new Map(lab.map(f => [`${f.fecha}|${f.campo}|${f.lote}`, f.ha || 0])).values()];
+      const haLotes = [...new Map(fs.map(f => [`${f.campo}|${f.lote}`, f.ha || 0])).values()].reduce((s, x) => s + x, 0);
+      const out = [`Registro de labores${campo ? ` — ${campo.nombre}${lote ? ` lote ${lote.label}` : ""}` : ""}${a.productor ? ` — ${a.productor}` : ""}${prodTxt ? ` — ${a.producto}` : ""} (${fechaLinda(desde)}${a.hasta ? ` al ${fechaLinda(a.hasta)}` : " a hoy"})`,
+        `Total: ${usd(suma(fs))} = labores ${usd(suma(lab))} + insumos ${usd(suma(ins))}${haLotes ? ` · ${haLotes} ha de lotes con labores · ${usd(suma(fs) / haLotes)}/ha` : ""}`];
+      if (sinPrecio.length) out.push(`Ojo: ${sinPrecio.length} filas de insumos sin precio en la planilla (${[...new Set(sinPrecio.map(f => f.producto))].slice(0, 5).join(", ")}).`);
+      const detalle = a.detalle ?? !!lote;
+      if (detalle) {
+        const grupos = new Map();
+        fs.forEach(f => { const k = `${f.fecha}|${f.campo}|${f.lote}`; (grupos.get(k) || grupos.set(k, []).get(k)).push(f); });
+        [...grupos.entries()].sort((x, y) => y[0].localeCompare(x[0])).slice(0, 40).forEach(([k, xs]) => {
+          const l = xs.find(f => f.esLabor), [fe, c, lo] = k.split("|");
+          out.push(`• ${fechaLinda(fe)} ${CAMPOS.find(x => x.id === c)?.nombre || c} ${lo}${l ? ` — ${l.producto} ${l.ha || "?"} ha (${usd(l.costo)})` : ""}${xs[0].cultivo ? ` [${xs[0].cultivo}]` : ""} — total ${usd(suma(xs))}`);
+          xs.filter(f => !f.esLabor).forEach(f => out.push(`   - ${f.producto}: ${f.dosis ?? "?"}/ha, ${f.total ?? "?"} total × ${usd(f.precio)} = ${usd(f.costo)}`));
+        });
+        if (grupos.size > 40) out.push(`(y ${grupos.size - 40} labores más: pedí con filtros para ver el resto)`);
+      } else {
+        const porProd = new Map(); ins.forEach(f => { const e = porProd.get(f.producto) || { costo: 0, total: 0 }; e.costo += f.costo || 0; e.total += f.total || 0; porProd.set(f.producto, e); });
+        out.push("Insumos que más pesan: " + [...porProd.entries()].sort((x, y) => y[1].costo - x[1].costo).slice(0, 10).map(([n, e]) => `${n} ${usd(e.costo)} (${Math.round(e.total).toLocaleString("es-AR")})`).join(" · "));
+        if (!campo) {
+          const porCampo = new Map(); fs.forEach(f => porCampo.set(f.campo, (porCampo.get(f.campo) || 0) + (f.costo || 0)));
+          out.push("Por campo: " + [...porCampo.entries()].sort((x, y) => y[1] - x[1]).map(([c, v]) => `${CAMPOS.find(x => x.id === c)?.nombre || c} ${usd(v)}`).join(" · "));
+        }
+      }
       return out.join("\n");
     },
   },

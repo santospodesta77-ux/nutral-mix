@@ -6478,7 +6478,7 @@ function VistaPreguntas({lector}){
   const hayVoz = typeof window !== "undefined" && "speechSynthesis" in window;
   useEffect(() => { finRef.current?.scrollIntoView({behavior:"smooth", block:"end"}); }, [mensajes, cargando]);
   useEffect(() => () => { try { reco.current?.abort(); window.speechSynthesis?.cancel(); } catch {} }, []);
-  const NOMBRE_HERR = {campos_y_lotes:"campos y lotes", ver_monitoreos:"monitoreos", cargar_monitoreo:"carga de monitoreo", historial_lote:"historial del lote", lluvias:"lluvias", recomendar_casafe:"CASAFE"};
+  const NOMBRE_HERR = {campos_y_lotes:"campos y lotes", ver_monitoreos:"monitoreos", cargar_monitoreo:"carga de monitoreo", historial_lote:"historial del lote", lluvias:"lluvias", recomendar_casafe:"CASAFE", costos:"costos del registro"};
 
   const hablar = t => {
     if(!hayVoz || !t) return;
