@@ -5113,6 +5113,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
           <button style={tab(vista==="ganaderia")} onClick={()=>setVista("ganaderia")}>🐄 Ganadería</button>
           <button style={tab(vista==="galeria")} onClick={()=>setVista("galeria")}>🗂️ Todos los campos</button>
           <button style={tab(vista==="margenes")} onClick={()=>setVista("margenes")}>💵 Márgenes</button>
+          <button style={tab(vista==="preguntas")} onClick={()=>setVista("preguntas")}>💬 Preguntas</button>
           {!lector && <>
           <button style={tab(vista==="ordenes")} onClick={()=>setVista("ordenes")}>🚜 Nueva labor</button>
           <button style={tab(vista==="protocolo")} onClick={()=>setVista("protocolo")}>📝 Protocolo</button>
@@ -5331,6 +5332,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
 
         {vista==="protocolo"&&<VistaProtocoloEditor protocolo={protocolo} sync={protoSync} onGuardar={guardarProtocolo}/>}
 
+        {vista==="preguntas"&&<VistaPreguntas lector={!!lector}/>}
         {vista==="precios"&&<VistaPrecios productos={[...PRODUCTOS_BASE, ...productosPropios]} precios={precios} sync={preciosSync} onGuardar={guardarPrecios} casafe={casafe}/>}
 
         {/* ══ MÁRGENES ══ */}
@@ -6451,6 +6453,113 @@ function RecomendadorOrden({ix, err, mon, cultivo, barbecho, momento, cultivosLo
         )}
         <div style={{fontSize:10.5,opacity:0.55,marginTop:6}}>Primero los que controlan más objetivos. El ➕ suma tu producto a la receta: después cargale la dosis. Orientativo según CASAFE: manda el marbete.</div>
       </>}
+    </div>
+  );
+}
+
+// ── PREGUNTAS: chat (escrito o por voz) con Claude sobre los datos de los campos ──
+// El servidor (api/mcp.js?chat=1) usa las mismas herramientas que el conector: monitoreos, historial de lotes,
+// lluvias, campos y lotes, y recomendaciones CASAFE. Dictado y lectura en voz alta: los del navegador.
+const SUGERENCIAS_PREGUNTAS = [
+  "¿Qué monitoreos marcaron atención o urgente esta semana?",
+  "¿Qué se le aplicó al lote 22 de Las Tres Hermanas este año?",
+  "¿Cuánto llovió en cada campo en los últimos 30 días?",
+  "¿Qué herbicidas recomienda CASAFE para rama negra en barbecho de soja?",
+];
+function VistaPreguntas({lector}){
+  const leerPref = () => { try { return localStorage.getItem("smix_preguntas_voz") === "1"; } catch { return false; } };
+  const [mensajes, setMensajes] = useState([]);   // [{rol:"usuario"|"claude", texto, herramientas?, error?}]
+  const [texto, setTexto] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [escuchando, setEscuchando] = useState(false);
+  const [leerVoz, setLeerVoz] = useState(leerPref);
+  const reco = useRef(null), finRef = useRef(null);
+  const SR = typeof window !== "undefined" ? (window.SpeechRecognition || window.webkitSpeechRecognition) : null;
+  const hayVoz = typeof window !== "undefined" && "speechSynthesis" in window;
+  useEffect(() => { finRef.current?.scrollIntoView({behavior:"smooth", block:"end"}); }, [mensajes, cargando]);
+  useEffect(() => () => { try { reco.current?.abort(); window.speechSynthesis?.cancel(); } catch {} }, []);
+  const NOMBRE_HERR = {campos_y_lotes:"campos y lotes", ver_monitoreos:"monitoreos", cargar_monitoreo:"carga de monitoreo", historial_lote:"historial del lote", lluvias:"lluvias", recomendar_casafe:"CASAFE"};
+
+  const hablar = t => {
+    if(!hayVoz || !t) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(t.replace(/[*_#`>]/g, "").replace(/\s+-\s+/g, ". "));
+      u.lang = "es-AR";
+      const voces = window.speechSynthesis.getVoices();
+      u.voice = voces.find(v => /es[-_]AR/i.test(v.lang)) || voces.find(v => /^es/i.test(v.lang)) || null;
+      window.speechSynthesis.speak(u);
+    } catch {}
+  };
+  const enviar = async pregunta => {
+    const q = String(pregunta ?? texto).trim();
+    if(!q || cargando) return;
+    const historial = mensajes.filter(m => !m.error).map(m => ({rol:m.rol, texto:m.texto}));
+    setMensajes(ms => [...ms, {rol:"usuario", texto:q}]); setTexto(""); setCargando(true);
+    try {
+      const r = await fetch("/api/mcp?chat=1", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({historial, pregunta:q})});
+      const d = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(d.error || `Error ${r.status}`);
+      setMensajes(ms => [...ms, {rol:"claude", texto:d.texto, herramientas:[...new Set(d.herramientas || [])]}]);
+      if(leerVoz) hablar(d.texto);
+    } catch(e) {
+      setMensajes(ms => [...ms, {rol:"claude", texto:/Failed to fetch|NetworkError|Load failed/i.test(e.message) ? "Sin conexión: probá de nuevo." : e.message, error:true}]);
+    } finally { setCargando(false); }
+  };
+  const dictar = () => {
+    if(!SR) return;
+    if(escuchando){ reco.current?.stop(); return; }
+    try { window.speechSynthesis?.cancel(); } catch {}
+    const r = new SR(); reco.current = r;
+    r.lang = "es-AR"; r.interimResults = true; r.continuous = false;
+    let final = "";
+    r.onresult = ev => { let parcial = ""; for(let i = ev.resultIndex; i < ev.results.length; i++){ const t = ev.results[i][0].transcript; if(ev.results[i].isFinal) final += t; else parcial += t; } setTexto((final + parcial).trim()); };
+    r.onerror = () => setEscuchando(false);
+    r.onend = () => { setEscuchando(false); if(final.trim()) enviar(final.trim()); };
+    setEscuchando(true); r.start();
+  };
+  const cambiarVoz = () => { const v = !leerVoz; setLeerVoz(v); try { localStorage.setItem("smix_preguntas_voz", v ? "1" : "0"); } catch {} if(!v) try { window.speechSynthesis.cancel(); } catch {} };
+  const burbuja = m => ({alignSelf: m.rol === "usuario" ? "flex-end" : "flex-start", maxWidth:"85%", padding:"9px 13px", borderRadius:12, fontSize:14, lineHeight:1.5, whiteSpace:"pre-wrap",
+    background: m.rol === "usuario" ? TINTA : m.error ? "#FBE3E0" : "#fff", color: m.rol === "usuario" ? CREMA : m.error ? "#C0392B" : TINTA, border: m.rol === "usuario" ? "none" : "1px solid #D8D2C0"});
+  return (
+    <div style={{maxWidth:820,margin:"0 auto",display:"flex",flexDirection:"column",gap:10}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+        <div>
+          <div style={{fontSize:18,fontWeight:700}}>💬 Preguntas sobre los campos</div>
+          <div style={{fontSize:12,opacity:0.6}}>Escribí o tocá 🎤 y preguntá. Claude busca en monitoreos, labores, lluvias, rotación, suelos y CASAFE.{lector ? " Acceso de solo lectura: no carga monitoreos." : " También puede cargar un monitoreo si se lo pedís (te lo confirma antes)."}</div>
+        </div>
+        <div style={{display:"flex",gap:6}}>
+          {hayVoz && <button onClick={cambiarVoz} style={{padding:"6px 10px",fontSize:12,borderRadius:8,border:"1px solid #C8C2B0",background:leerVoz?"#E3F0DA":"#fff",cursor:"pointer",fontFamily:"inherit"}}>{leerVoz ? "🔊 Leer respuestas" : "🔇 Sin voz"}</button>}
+          {mensajes.length > 0 && <button onClick={() => { setMensajes([]); try { window.speechSynthesis?.cancel(); } catch {} }} style={{padding:"6px 10px",fontSize:12,borderRadius:8,border:"1px solid #C8C2B0",background:"#fff",cursor:"pointer",fontFamily:"inherit"}}>Nueva conversación</button>}
+        </div>
+      </div>
+      <div style={{minHeight:300,maxHeight:"60vh",overflowY:"auto",display:"flex",flexDirection:"column",gap:8,padding:12,background:"#F8F5EC",border:"1.5px solid #D8D2C0",borderRadius:12}}>
+        {mensajes.length === 0 && <div style={{display:"flex",flexDirection:"column",gap:6}}>
+          <div style={{fontSize:12.5,opacity:0.6,marginBottom:2}}>Probá con:</div>
+          {SUGERENCIAS_PREGUNTAS.map(q => <button key={q} onClick={() => enviar(q)} style={{alignSelf:"flex-start",textAlign:"left",padding:"7px 11px",fontSize:13,borderRadius:10,border:"1px solid #C8C2B0",background:"#fff",cursor:"pointer",fontFamily:"inherit"}}>{q}</button>)}
+        </div>}
+        {mensajes.map((m, i) => (
+          <div key={i} style={{display:"flex",flexDirection:"column",alignItems:m.rol === "usuario" ? "flex-end" : "flex-start"}}>
+            <div style={burbuja(m)}>{m.texto}</div>
+            {m.rol === "claude" && !m.error && <div style={{display:"flex",gap:8,alignItems:"center",fontSize:10.5,opacity:0.55,marginTop:2}}>
+              {m.herramientas?.length > 0 && <span>Consultó: {m.herramientas.map(h => NOMBRE_HERR[h] || h).join(", ")}</span>}
+              {hayVoz && <span onClick={() => hablar(m.texto)} style={{cursor:"pointer"}}>🔊 escuchar</span>}
+            </div>}
+          </div>
+        ))}
+        {cargando && <div style={{...burbuja({rol:"claude"}),opacity:0.65}}>Buscando en los datos…</div>}
+        <div ref={finRef}/>
+      </div>
+      <div style={{display:"flex",gap:6,alignItems:"flex-end"}}>
+        {SR && <button onClick={dictar} title={escuchando ? "Terminar" : "Hablar"} style={{width:46,height:46,flexShrink:0,borderRadius:23,border:"none",cursor:"pointer",fontSize:20,background:escuchando?"#C0392B":TINTA,color:"#fff"}}>{escuchando ? "■" : "🎤"}</button>}
+        <textarea value={texto} onChange={e => setTexto(e.target.value)} rows={2}
+          onKeyDown={e => { if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); enviar(); } }}
+          placeholder={escuchando ? "Escuchando…" : "Escribí tu pregunta (Enter para enviar)"}
+          style={{flex:1,padding:"10px 12px",fontSize:14,border:"1.5px solid #C8C2B0",borderRadius:10,fontFamily:"inherit",resize:"vertical",minHeight:46}}/>
+        <button onClick={() => enviar()} disabled={cargando || !texto.trim()} style={{height:46,padding:"0 16px",borderRadius:10,border:"none",fontWeight:700,fontFamily:"inherit",cursor:cargando||!texto.trim()?"default":"pointer",background:cargando||!texto.trim()?"#B5AF9D":"#2E7D32",color:"#fff"}}>Enviar</button>
+      </div>
+      {!SR && <div style={{fontSize:11.5,opacity:0.6}}>Este navegador no permite dictar desde la app: usá el micrófono del teclado.</div>}
+      <div style={{fontSize:10.5,opacity:0.5}}>Las respuestas salen de los datos de la app y pueden tener errores: verificá lo importante. Lo de CASAFE es orientativo, manda el marbete.</div>
     </div>
   );
 }
