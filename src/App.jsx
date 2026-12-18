@@ -5121,6 +5121,11 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
               <span style={{width:22,textAlign:"center"}}>{x.ico}</span>{x.txt}</button>)}
           </div> : null;
         })}
+        {!lector && usuarios.length > 0 && onVerComo && <div>
+          <div className="smix-grupo">Ver como</div>
+          {usuarios.map(u => <button key={u.nombre} className="smix-item" onClick={()=>{ setMenuAbierto(false); onVerComo(u); window.scrollTo(0, 0); }}>
+            <span style={{width:22,textAlign:"center"}}>👁</span>{u.nombre}{u.rol === "lectura" ? <span style={{fontSize:11,opacity:0.6}}>(solo lectura)</span> : null}</button>)}
+        </div>}
       </nav>
       <div className="smix-main">
 
@@ -5156,12 +5161,6 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
         )}
 
         {previa && <div style={{marginBottom:10}}><BarraVistaPrevia nombre={lector?.nombre} onVolver={previa}/></div>}
-        {!lector && usuarios.length > 0 && onVerComo && (
-          <div style={{display:"flex",gap:6,flexWrap:"wrap",alignItems:"center",marginBottom:12,fontSize:13}}>
-            <span style={{fontWeight:700,opacity:0.7}}>👁 Ver como:</span>
-            {usuarios.map(u => <button key={u.nombre} onClick={()=>{ onVerComo(u); window.scrollTo(0, 0); }} style={chipV(false)}>{u.nombre}{u.rol === "lectura" ? " (solo lectura)" : ""}</button>)}
-          </div>
-        )}
         {lector && <div style={{padding:"9px 14px",marginBottom:12,borderRadius:10,background:"#EAF1FA",border:"1.5px solid #1E5FA8",fontSize:13.5,fontWeight:600}}>👁 Solo lectura{lector.nombre ? ` · ${lector.nombre}` : ""}: podés ver todo, sin cargar ni modificar.</div>}
         {/* ══ MAPA POR CAMPO ══ */}
         {vista==="mapas"&&(
