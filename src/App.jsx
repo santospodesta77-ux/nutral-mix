@@ -4083,6 +4083,19 @@ function BotonActualizarDatos({fechaDatos}){
   );
 }
 
+// Secciones del menú lateral (soloAdmin: no se muestran a los accesos de solo lectura)
+const MENU_SECCIONES = [
+  {grupo:"Campos", items:[
+    {id:"mapas", ico:"🗺️", txt:"Mapa por campo"}, {id:"galeria", ico:"🗂️", txt:"Todos los campos"},
+    {id:"monitoreo", ico:"🔍", txt:"Monitoreo"}, {id:"ganaderia", ico:"🐄", txt:"Ganadería"}]},
+  {grupo:"Labores", items:[
+    {id:"ordenes", ico:"🚜", txt:"Nueva labor", soloAdmin:true}, {id:"realizadas", ico:"✅", txt:"Labores realizadas"},
+    {id:"pendientes", ico:"⏳", txt:"Labores pendientes"}, {id:"protocolo", ico:"📝", txt:"Protocolo", soloAdmin:true}]},
+  {grupo:"Gestión", items:[
+    {id:"margenes", ico:"💵", txt:"Márgenes"}, {id:"precios", ico:"💲", txt:"Precios", soloAdmin:true}]},
+  {grupo:"Consultas", items:[{id:"preguntas", ico:"💬", txt:"Preguntas"}]},
+];
+
 function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
   // ── DATOS DINÁMICOS: cargados desde /datos.json (pipeline automático) ──
   const [datosOK, setDatosOK] = useState(null); // null=cargando, true=cargado, false=falló
@@ -4130,7 +4143,9 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
     datosRemotos.FERTILIZACIONES.map((f,i)=>({...f,id:i})).sort((a,b)=>fechaLocal(b.fecha)-fechaLocal(a.fecha))
     : FERTILIZACIONES_FALLBACK;
 
-  const [vista,setVista]=useState("mapas");        // mapas | galeria | realizadas | pendientes | monitoreo | ordenes | margenes | protocolo | precios
+  const [vista,setVistaBase]=useState("mapas");        // mapas | galeria | realizadas | pendientes | monitoreo | ordenes | margenes | protocolo | precios | preguntas
+  const [menuAbierto, setMenuAbierto] = useState(false);   // menú lateral en el celular
+  const setVista = v => { setVistaBase(v); setMenuAbierto(false); };
   const [campoSel,setCampoSel]=useState("L3H");
   const [capaModo,setCapaModo]=useState("campaña"); // campaña|rindes|margenes|suelos
   const [cultivoFiltro,setCultivoFiltro]=useState(null); // null = sin filtro; "MAIZ", "SOJA", etc.
@@ -5062,8 +5077,52 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
         }
         .print-only { display: none; }
         .pdf-sin-precios .no-print, .pdf-sin-precios .no-print * { display: none !important; }
+        /* Menú lateral: fijo a la izquierda en pantallas anchas, desplegable con ☰ en el celular */
+        .smix-layout { display:flex; gap:22px; align-items:flex-start; max-width:1440px; margin:0 auto; }
+        .smix-menu { position:sticky; top:14px; width:212px; flex-shrink:0; max-height:calc(100vh - 28px); overflow-y:auto; }
+        .smix-main { flex:1; min-width:0; }
+        .smix-barra-movil, .smix-velo { display:none; }
+        .smix-item { display:flex; align-items:center; gap:9px; width:100%; text-align:left; padding:9px 11px; margin:1px 0; font-size:14px; font-weight:600;
+          border:none; border-radius:9px; background:transparent; color:${TINTA}; cursor:pointer; font-family:inherit; }
+        .smix-item:hover { background:#EAE4D3; }
+        .smix-item.activo { background:${TINTA}; color:${CREMA}; }
+        .smix-grupo { font-size:10.5px; letter-spacing:0.16em; text-transform:uppercase; opacity:0.5; margin:14px 11px 4px; }
+        @media (max-width: 899px) {
+          .smix-layout { display:block; }
+          .smix-menu { position:fixed; top:0; left:0; bottom:0; max-height:none; width:268px; z-index:1001; background:${FONDO}; padding:14px 10px;
+            transform:translateX(-105%); transition:transform .2s ease; box-shadow:4px 0 18px rgba(0,0,0,0.18); }
+          .smix-menu.abierto { transform:none; }
+          .smix-velo.abierto { display:block; position:fixed; inset:0; background:rgba(0,0,0,0.35); z-index:1000; }
+          .smix-barra-movil { display:flex; position:sticky; top:0; z-index:900; align-items:center; gap:10px; margin:-20px -14px 12px; padding:10px 14px;
+            background:${FONDO}; border-bottom:1px solid #D8D2C0; }
+        }
+        @media print { .smix-menu, .smix-barra-movil, .smix-velo { display:none !important; } }
       `}</style>
-      <div style={{maxWidth:1200,margin:"0 auto"}}>
+      <div className="smix-barra-movil no-print">
+        <button onClick={()=>setMenuAbierto(true)} aria-label="Abrir menú" style={{width:40,height:40,borderRadius:9,border:`1.5px solid ${TINTA}`,background:"#fff",fontSize:20,cursor:"pointer",lineHeight:1}}>☰</button>
+        <div style={{fontWeight:700,fontSize:15}}>{(MENU_SECCIONES.flatMap(g => g.items).find(x => x.id === vista) || {}).txt || "S-MIX"}</div>
+      </div>
+      <div className={`smix-velo no-print${menuAbierto ? " abierto" : ""}`} onClick={()=>setMenuAbierto(false)}/>
+      <div className="smix-layout">
+      <nav className={`smix-menu no-print${menuAbierto ? " abierto" : ""}`}>
+        <div style={{display:"flex",alignItems:"center",gap:8,padding:"2px 8px 4px"}}>
+          <svg width="30" height="30" viewBox="0 0 512 512" style={{flexShrink:0,background:"#fff",borderRadius:7,border:`1px solid ${TINTA}`,padding:2}}>
+            <rect x="88" y="88" width="150" height="150" rx="18" fill="#1E2E7E"/><rect x="274" y="88" width="150" height="150" rx="18" fill="#F5D426"/>
+            <circle cx="163" cy="349" r="75" fill="#43A047"/><rect x="274" y="274" width="150" height="150" rx="18" fill="#1E2E7E"/>
+          </svg>
+          <b style={{fontSize:16,flex:1}}>S-MIX</b>
+          {menuAbierto && <button onClick={()=>setMenuAbierto(false)} aria-label="Cerrar menú" style={{border:"none",background:"transparent",fontSize:20,cursor:"pointer",color:TINTA}}>✕</button>}
+        </div>
+        {MENU_SECCIONES.map(g => {
+          const items = g.items.filter(x => !(lector && x.soloAdmin));
+          return items.length ? <div key={g.grupo}>
+            <div className="smix-grupo">{g.grupo}</div>
+            {items.map(x => <button key={x.id} className={`smix-item${vista===x.id ? " activo" : ""}`} onClick={()=>{ setVista(x.id); window.scrollTo(0, 0); }}>
+              <span style={{width:22,textAlign:"center"}}>{x.ico}</span>{x.txt}</button>)}
+          </div> : null;
+        })}
+      </nav>
+      <div className="smix-main">
 
         {/* Header */}
         <div style={{marginBottom:14,display:"flex",alignItems:"center",gap:14}}>
@@ -5104,23 +5163,6 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
           </div>
         )}
         {lector && <div style={{padding:"9px 14px",marginBottom:12,borderRadius:10,background:"#EAF1FA",border:"1.5px solid #1E5FA8",fontSize:13.5,fontWeight:600}}>👁 Solo lectura{lector.nombre ? ` · ${lector.nombre}` : ""}: podés ver todo, sin cargar ni modificar.</div>}
-        {/* TABS PRINCIPALES */}
-        <div style={{display:"flex",gap:7,marginBottom:18,overflowX:"auto",paddingBottom:4}}>
-          <button style={tab(vista==="mapas")} onClick={()=>setVista("mapas")}>🗺️ Mapa por campo</button>
-          <button style={tab(vista==="realizadas")} onClick={()=>setVista("realizadas")}>✅ Labores realizadas</button>
-          <button style={tab(vista==="pendientes")} onClick={()=>setVista("pendientes")}>⏳ Labores pendientes</button>
-          <button style={tab(vista==="monitoreo")} onClick={()=>setVista("monitoreo")}>🔍 Monitoreo</button>
-          <button style={tab(vista==="ganaderia")} onClick={()=>setVista("ganaderia")}>🐄 Ganadería</button>
-          <button style={tab(vista==="galeria")} onClick={()=>setVista("galeria")}>🗂️ Todos los campos</button>
-          <button style={tab(vista==="margenes")} onClick={()=>setVista("margenes")}>💵 Márgenes</button>
-          <button style={tab(vista==="preguntas")} onClick={()=>setVista("preguntas")}>💬 Preguntas</button>
-          {!lector && <>
-          <button style={tab(vista==="ordenes")} onClick={()=>setVista("ordenes")}>🚜 Nueva labor</button>
-          <button style={tab(vista==="protocolo")} onClick={()=>setVista("protocolo")}>📝 Protocolo</button>
-          <button style={tab(vista==="precios")} onClick={()=>setVista("precios")}>💲 Precios</button>
-          </>}
-        </div>
-
         {/* ══ MAPA POR CAMPO ══ */}
         {vista==="mapas"&&(
           <div style={{display:"flex",flexWrap:"wrap",gap:16,alignItems:"flex-start"}}>
@@ -6247,6 +6289,7 @@ function AppCompleta({lector=null, previa=null, usuarios=[], onVerComo=null}){
 
         <div style={{fontSize:11,opacity:0.45,marginTop:20,textAlign:"center"}}>
         </div>
+      </div>
       </div>
 
       {/* MODAL HISTORIAL LOTE */}
