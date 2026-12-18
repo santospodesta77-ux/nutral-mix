@@ -394,14 +394,14 @@ async function chat(req, res) {
   if (quien.rol === "conector") return res.status(403).json({ error: "Esa clave es sólo para el conector." });
   if (!process.env.ANTHROPIC_API_KEY) return res.status(501).json({ error: "Falta configurar ANTHROPIC_API_KEY en Vercel para usar Preguntas." });
   clienteClaude = clienteClaude || new Anthropic();
-  const { historial = [], pregunta = "" } = req.body || {};
+  const { historial = [], pregunta = "", voz = false } = req.body || {};
   if (!String(pregunta).trim()) return res.status(400).json({ error: "Falta la pregunta." });
   const campos = quien.rol === "admin" ? ["*"] : (quien.campos || []);
   const ctx = { campos, soloLectura: quien.rol !== "admin", host: req.headers["x-forwarded-host"] || req.headers.host,
     puedeCampo: c => campos.includes("*") || campos.includes(String(c).toUpperCase()) };
   const herramientas = HERRAMIENTAS.filter(h => !(ctx.soloLectura && h.annotations?.readOnlyHint === false));
   const tools = herramientas.map(h => ({ name: h.name, description: h.description, input_schema: h.inputSchema }));
-  const hoyTxt = `Hoy es ${fechaLinda(hoy())}.${ctx.soloLectura ? " Este usuario es de sólo lectura: no puede cargar monitoreos." : ""}${campos.includes("*") ? "" : ` Sólo puede ver estos campos: ${campos.join(", ")}.`}`;
+  const hoyTxt = `Hoy es ${fechaLinda(hoy())}.${voz ? " MODO VOZ: la respuesta se va a escuchar en voz alta mientras maneja o recorre: contestá en 2 a 4 frases cortas, sin listas largas ni símbolos; redondeá los números y ofrecé el detalle si lo quiere." : ""}${ctx.soloLectura ? " Este usuario es de sólo lectura: no puede cargar monitoreos." : ""}${campos.includes("*") ? "" : ` Sólo puede ver estos campos: ${campos.join(", ")}.`}`;
   // Historial: sólo texto (las últimas 12 intervenciones) + la pregunta nueva
   const messages = historial.slice(-12).filter(m => String(m.texto || "").trim())
     .map(m => ({ role: m.rol === "claude" ? "assistant" : "user", content: String(m.texto).slice(0, 4000) }));
