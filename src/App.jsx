@@ -6778,76 +6778,52 @@ const campoDelRegistro = c => { const t = String(c || "").toUpperCase().replace(
   return CAMPOS.some(x => x.id === t) ? t : CAMPOS.some(x => x.id === `EL ${t}`) ? `EL ${t}` : t; };
 const usdTxt = (n, dec = 0) => n == null || isNaN(n) ? "—" : `U$S ${Number(n).toLocaleString("es-AR", {maximumFractionDigits:dec, minimumFractionDigits:dec})}`;
 
-function SeccionPrecampana({campo, lote, monit}){
-  const [datos, setDatos] = useState(null);
-  const [error, setError] = useState("");
+// Un cultivo del lote (o el lote entero si tiene uno solo): gasto, rubros, siembra, logro e insumos
+function BloquePrecampana({c, ha, titulo}){
   const [verInsumos, setVerInsumos] = useState(false);
-  useEffect(() => { pedirPrecampana().then(setDatos).catch(e => setError(e.message)); }, []);
-  const a = useMemo(() => {
-    if(!datos) return null;
-    const filas = datos.filas.map(f => ({...f, campo: campoDelRegistro(f.campo)}));
-    // Una fila que nombra varios lotes se reparte por hectáreas
-    const apunta = apuntaPC(refApuntaALote, campo.lotes);
-    const parte = f => { const ls = campo.lotes.filter(l => apunta(f.lote, l));
-      if(ls.length <= 1) return 1; const tot = ls.reduce((s, l) => s + (l.ha || 0), 0); return tot ? (lote.ha || 0) / tot : 1 / ls.length; };
-    const mons = (monit?.lista || []).filter(m => m.campo === campo.id && String(m.lote).toUpperCase() === String(lote.id).toUpperCase());
-    return analizarLote({filas, campoId: campo.id, lote, apunta, parte, monitoreos: mons, catDe: catProducto});
-  }, [datos, monit, campo, lote]);
-  const caja = {padding:"16px 20px",borderBottom:"1px solid #D8D2C0",background:"#FBF8F0"};
-  const titulo = <div style={{fontSize:11,letterSpacing:"0.15em",textTransform:"uppercase",opacity:0.55,marginBottom:8}}>📊 Análisis pre-campaña 2026/2027</div>;
-  if(error) return <div style={caja}>{titulo}<div style={{fontSize:12,color:"#8A6200"}}>No se pudo leer el registro: {error}</div></div>;
-  if(!a) return <div style={caja}>{titulo}<div style={{fontSize:12,opacity:0.6}}>Leyendo el registro de labores…</div></div>;
-  if(!a.filas) return <div style={caja}>{titulo}<div style={{fontSize:12.5,opacity:0.6,fontStyle:"italic"}}>Sin labores cargadas en la planilla para este lote.</div></div>;
-  const cats = Object.entries(a.cat).filter(([,v]) => v > 0);
-  const cultivos = Object.entries(a.porCultivo).sort((x, y) => y[1] - x[1]);
-  const pct = n => a.total ? `${(n / a.total * 100).toFixed(1)}%` : "0%";
+  const cats = Object.entries(c.cat).filter(([,v]) => v > 0);
+  const pct = n => c.total ? `${(n / c.total * 100).toFixed(1)}%` : "0%";
+  const s = c.siembra;
   return (
-    <div style={caja}>
-      {titulo}
+    <div style={{marginTop:titulo?10:0}}>
+      {titulo && <div style={{fontSize:13,fontWeight:700,marginBottom:6}}>{titulo}</div>}
       <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10}}>
         <div style={{flex:"1 1 140px",background:"#fff",border:`1.5px solid ${TINTA}`,borderRadius:9,padding:"9px 12px"}}>
           <div style={{fontSize:10.5,letterSpacing:"0.1em",textTransform:"uppercase",opacity:0.55}}>Gastado</div>
-          <div style={{fontSize:22,fontWeight:700}}>{usdTxt(a.usdHa, 1)}<span style={{fontSize:12,fontWeight:400,opacity:0.6}}>/ha</span></div>
-          <div style={{fontSize:11.5,opacity:0.65}}>{usdTxt(a.total)} en {fmt1(a.ha)} ha</div>
+          <div style={{fontSize:22,fontWeight:700}}>{usdTxt(c.usdHa, 1)}<span style={{fontSize:12,fontWeight:400,opacity:0.6}}>/ha</span></div>
+          <div style={{fontSize:11.5,opacity:0.65}}>{usdTxt(c.total)} en {fmt1(ha)} ha</div>
         </div>
         <div style={{flex:"1 1 140px",background:"#fff",border:`1.5px solid ${TINTA}`,borderRadius:9,padding:"9px 12px"}}>
           <div style={{fontSize:10.5,letterSpacing:"0.1em",textTransform:"uppercase",opacity:0.55}}>Coeficiente de logro</div>
-          {a.logro?.coef != null ? <>
-            <div style={{fontSize:22,fontWeight:700,color:a.logro.coef >= 0.85 ? "#2E7D32" : a.logro.coef >= 0.7 ? "#8A6200" : "#C0392B"}}>{Math.round(a.logro.coef * 100)}%</div>
-            <div style={{fontSize:11.5,opacity:0.65}}>{fmtMiles(a.logro.plantasHa)} logradas / {fmtMiles(a.logro.sembradasHa)} sembradas · {ddmm(fechaLocal(a.logro.fecha))}</div>
-          </> : a.logro ? <>
-            <div style={{fontSize:15,fontWeight:700,marginTop:3}}>{fmtMiles(a.logro.plantasHa)} pl/ha</div>
+          {c.logro?.coef != null ? <>
+            <div style={{fontSize:22,fontWeight:700,color:c.logro.coef >= 0.85 ? "#2E7D32" : c.logro.coef >= 0.7 ? "#8A6200" : "#C0392B"}}>{Math.round(c.logro.coef * 100)}%</div>
+            <div style={{fontSize:11.5,opacity:0.65}}>{fmtMiles(c.logro.plantasHa)} logradas / {fmtMiles(c.logro.sembradasHa)} sembradas · {ddmm(fechaLocal(c.logro.fecha))}</div>
+          </> : c.logro ? <>
+            <div style={{fontSize:15,fontWeight:700,marginTop:3}}>{fmtMiles(c.logro.plantasHa)} pl/ha</div>
             <div style={{fontSize:11.5,opacity:0.65}}>Falta la densidad sembrada para el %</div>
           </> : <div style={{fontSize:12,opacity:0.6,marginTop:4}}>Sin recuento de plantas. Se carga en el monitoreo.</div>}
         </div>
       </div>
-      {/* Barra por rubro */}
       <div style={{display:"flex",height:12,borderRadius:6,overflow:"hidden",border:`1px solid ${TINTA}`,marginBottom:6}}>
         {cats.map(([k, v]) => <div key={k} title={CATEGORIAS_PC[k].txt} style={{width:pct(v),background:CATEGORIAS_PC[k].color}}/>)}
       </div>
-      <div style={{display:"flex",flexWrap:"wrap",gap:"4px 12px",fontSize:12,marginBottom:10}}>
+      <div style={{display:"flex",flexWrap:"wrap",gap:"4px 12px",fontSize:12,marginBottom:8}}>
         {cats.map(([k, v]) => <span key={k} style={{display:"inline-flex",alignItems:"center",gap:5}}>
-          <span style={{width:9,height:9,borderRadius:2,background:CATEGORIAS_PC[k].color}}/>{CATEGORIAS_PC[k].txt} <b>{usdTxt(a.ha ? v / a.ha : null, 1)}/ha</b>
+          <span style={{width:9,height:9,borderRadius:2,background:CATEGORIAS_PC[k].color}}/>{CATEGORIAS_PC[k].txt} <b>{usdTxt(ha ? v / ha : null, 1)}/ha</b>
         </span>)}
       </div>
-      {/* Siembra */}
-      <div style={{fontSize:12.5,marginBottom:8}}>
-        {a.siembras.length ? a.siembras.map((s, i) => (
-          <div key={i} style={{padding:"4px 0"}}>🌱 <b>{s.cultivo || "Siembra"}</b> · {ddmm(fechaLocal(s.fecha))}
+      <div style={{fontSize:12.5,marginBottom:6}}>
+        {s ? <>🌱 Siembra {ddmm(fechaLocal(s.fecha))}
             {s.material ? <> · {s.material}</> : <span style={{color:"#8A6200"}}> · sin semilla cargada</span>}
             {s.dosis != null && <> · {fmtNum3(s.dosis)} {s.unidad}</>}
-            {s.sembradasHa ? <span style={{opacity:0.65}}> ({fmtMiles(s.sembradasHa)} sem/ha)</span> : null}
-          </div>
-        )) : <div style={{opacity:0.6,fontStyle:"italic"}}>Sin siembra cargada en la planilla.</div>}
+            {s.sembradasHa ? <span style={{opacity:0.65}}> ({fmtMiles(s.sembradasHa)} sem/ha)</span> : null}</>
+          : <span style={{opacity:0.6,fontStyle:"italic"}}>Sin siembra cargada en la planilla.</span>}
       </div>
-      {cultivos.length > 1 && <div style={{fontSize:12,opacity:0.8,marginBottom:8}}>
-        Por cultivo: {cultivos.map(([c, v]) => `${c} ${usdTxt(a.ha ? v / a.ha : null, 1)}/ha`).join(" · ")}
-      </div>}
       <button onClick={()=>setVerInsumos(v => !v)} style={{background:"none",border:"none",padding:0,fontSize:12.5,fontWeight:700,color:"#1E5FA8",cursor:"pointer",fontFamily:"inherit"}}>
-        {verInsumos ? "▾" : "▸"} Insumos y labores ({a.insumos.length + a.labores.length})
+        {verInsumos ? "▾" : "▸"} Insumos y labores ({c.insumos.length + c.labores.length})
       </button>
       {verInsumos && <div style={{marginTop:6,display:"flex",flexDirection:"column",gap:3}}>
-        {[...a.insumos, ...a.labores.map(l => ({...l, cat:"labor"}))].sort((x, y) => y.costo - x.costo).map(e => (
+        {[...c.insumos, ...c.labores.map(l => ({...l, cat:"labor"}))].sort((x, y) => y.costo - x.costo).map(e => (
           <div key={e.cat + e.n} style={{display:"flex",justifyContent:"space-between",gap:8,padding:"5px 8px",background:"#fff",border:"1px solid #EEE9DC",borderRadius:6,fontSize:12}}>
             <div style={{minWidth:0}}>
               <div style={{fontWeight:700,borderLeft:`3px solid ${CATEGORIAS_PC[e.cat].color}`,paddingLeft:6}}>{e.n}</div>
@@ -6862,11 +6838,44 @@ function SeccionPrecampana({campo, lote, monit}){
           </div>
         ))}
       </div>}
+    </div>
+  );
+}
+
+function SeccionPrecampana({campo, lote, monit}){
+  const [datos, setDatos] = useState(null);
+  const [error, setError] = useState("");
+  useEffect(() => { pedirPrecampana().then(setDatos).catch(e => setError(e.message)); }, []);
+  const a = useMemo(() => {
+    if(!datos) return null;
+    const filas = datos.filas.map(f => ({...f, campo: campoDelRegistro(f.campo)}));
+    const apunta = apuntaPC(refApuntaALote, campo.lotes);
+    // Una fila que nombra varios lotes se reparte por hectáreas
+    const parte = f => { const ls = campo.lotes.filter(l => apunta(f.lote, l));
+      if(ls.length <= 1) return 1; const tot = ls.reduce((s, l) => s + (l.ha || 0), 0); return tot ? (lote.ha || 0) / tot : 1 / ls.length; };
+    const mons = (monit?.lista || []).filter(m => m.campo === campo.id && String(m.lote).toUpperCase() === String(lote.id).toUpperCase());
+    return analizarLote({filas, campoId: campo.id, lote, apunta, parte, monitoreos: mons, catDe: catProducto});
+  }, [datos, monit, campo, lote]);
+  const caja = {padding:"16px 20px",borderBottom:"1px solid #D8D2C0",background:"#FBF8F0"};
+  const titulo = <div style={{fontSize:11,letterSpacing:"0.15em",textTransform:"uppercase",opacity:0.55,marginBottom:8}}>📊 Análisis pre-campaña 2026/2027</div>;
+  if(error) return <div style={caja}>{titulo}<div style={{fontSize:12,color:"#8A6200"}}>No se pudo leer el registro: {error}</div></div>;
+  if(!a) return <div style={caja}>{titulo}<div style={{fontSize:12,opacity:0.6}}>Leyendo el registro de labores…</div></div>;
+  if(!a.filas) return <div style={caja}>{titulo}<div style={{fontSize:12.5,opacity:0.6,fontStyle:"italic"}}>Sin labores cargadas en la planilla para este lote.</div></div>;
+  const doble = a.cultivos.length > 1;
+  return (
+    <div style={caja}>
+      {titulo}
+      {doble ? <>
+        <div style={{fontSize:12.5,background:"#fff",border:"1px solid #E5E0D0",borderRadius:8,padding:"7px 10px"}}>
+          <b>Doble cultivo.</b> Cada cultivo lleva lo que la planilla le asigna en la columna cultivo. Total del lote: <b>{usdTxt(a.usdHa, 1)}/ha</b> ({usdTxt(a.total)}).
+        </div>
+        {a.cultivos.map((c, i) => <BloquePrecampana key={c.cultivo} c={c} ha={a.ha} titulo={`${i + 1}° · ${c.cultivo}`}/>)}
+      </> : <BloquePrecampana c={{...a, siembra: a.cultivos[0]?.siembra || a.siembras[a.siembras.length - 1] || null, logro: a.cultivos[0]?.logro || a.logro}} ha={a.ha}/>}
       {(a.sinPrecio.length > 0 || a.haDistintas.length > 0) && <div style={{marginTop:8,fontSize:11.5,color:"#8A6200"}}>
         {a.sinPrecio.length > 0 && <div>⚠️ Sin precio en la planilla: {a.sinPrecio.join(", ")}.</div>}
         {a.haDistintas.length > 0 && <div>⚠️ La planilla le pone {a.haDistintas.map(fmt1).join(" / ")} ha y el mapa {fmt1(a.ha)} ha. Tomé el U$S/ha de la planilla sobre las ha del mapa: revisar cuál está bien.</div>}
       </div>}
-      <div style={{marginTop:6,fontSize:10.5,opacity:0.5}}>Registro leído {datos?.leido ? new Date(datos.leido).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false}) : ""} · U$S/ha sobre las ha del lote en el mapa. Pulverizaciones desde el 1/7.</div>
+      <div style={{marginTop:6,fontSize:10.5,opacity:0.5}}>Planilla LABORES S-MIX 26-27, leída {datos?.leido ? new Date(datos.leido).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false}) : ""} · U$S/ha sobre las ha del lote en el mapa · Pulverizaciones desde el 1/7.</div>
     </div>
   );
 }

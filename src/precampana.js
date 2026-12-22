@@ -54,34 +54,26 @@ const especieSemilla = (n, cultivo) => {
 // apunta(ref, lote): ¿la referencia de la planilla nombra este lote? (ver apuntaPC)
 // parte(fila): fracción del costo de la fila que le toca a este lote (1 si la fila es sólo de este lote)
 // monitoreos: los de la app, de este lote, más nuevos primero ({fecha, plantasHa, sembradasHa, logro, cultivo})
-export function analizarLote({ filas, campoId, lote, apunta, parte = () => 1, monitoreos = [], catDe }) {
-  const mias = filas.filter(f => f.campo === campoId && apunta(f.lote, lote)
-    && !(f.fecha < DESDE_PULVERIZACIONES && (/^PULVERIZADA/i.test(f.producto) || categoriaPC(f, catDe) === "fito")));
-  const ha = Number(lote.ha) || Math.max(0, ...mias.map(f => f.ha || 0)) || 0;
-  const cat = { labor: 0, semilla: 0, fert: 0, fito: 0 };
-  const porCultivo = {};
-  const insumos = new Map();
-  const labores = new Map();
-  const sinPrecio = new Set();
-  const haDistintas = new Set();
-  const productores = new Set();
-  let total = 0;
+// Nombre del cultivo tal como lo agrupa el análisis: "VICIA CON TRITICALE" = "VICIA Y TRITICALE", "MAIZ 2" = "MAIZ"
+export const cultivoPC = c => String(c || "").toUpperCase().replace(/\s+CON\s+/g, " Y ").replace(/\s*\b(2|2DA|T)\s*$/, "").replace(/\s+/g, " ").trim() || "SIN CULTIVO";
+const ES_FINA = /^(CEBADA|TRIGO|AVENA|CENTENO|VICIA|VERDEO|COBERTURA|TRITICALE|CENTENO)/;
 
-  mias.forEach(f => {
+// Suma un conjunto de filas: gasto por rubro, insumos y labores. ha = las del lote en el mapa.
+function resumir(rows, { ha, parte, catDe }) {
+  const cat = { labor: 0, semilla: 0, fert: 0, fito: 0 };
+  const insumos = new Map(), labores = new Map(), sinPrecio = new Set(), haDistintas = new Set();
+  let total = 0;
+  rows.forEach(f => {
     // Si la planilla le pone al lote más ha que el mapa, vale el U$S/ha de la fila sobre las ha del mapa
     const sobra = parte(f) === 1 && f.ha && ha && f.ha > ha * 1.15;
     const p = parte(f) * (sobra ? ha / f.ha : 1);
     const costo = (f.costo || 0) * p;
     const c = categoriaPC(f, catDe);
     cat[c] += costo; total += costo;
-    if (f.productor) productores.add(f.productor);
     if (sobra) haDistintas.add(f.ha);
-    const cv = (f.cultivo || "SIN CULTIVO").toUpperCase();
-    porCultivo[cv] = (porCultivo[cv] || 0) + costo;
     if (c === "labor") {
       const e = labores.get(f.producto) || { n: f.producto, veces: 0, costo: 0, fechas: [] };
       e.veces++; e.costo += costo; e.fechas.push(f.fecha); labores.set(f.producto, e);
-
     } else {
       const e = insumos.get(f.producto) || { n: f.producto, cat: c, cantidad: 0, costo: 0, veces: 0, fechas: [], precio: null, sub: c === "fito" ? subtipoFito(f.producto) : "" };
       e.cantidad += (f.total != null ? f.total : (f.dosis || 0) * (f.ha || 0)) * p;
@@ -91,44 +83,61 @@ export function analizarLote({ filas, campoId, lote, apunta, parte = () => 1, mo
       if (!f.precio && !f.costo) sinPrecio.add(f.producto);
     }
   });
+  const ordenar = xs => [...xs.values()].sort((a, b) => b.costo - a.costo);
+  return {
+    total, usdHa: ha ? total / ha : null, cat,
+    insumos: ordenar(insumos).map(e => ({ ...e, dosisHa: ha ? e.cantidad / ha : null, usdHa: ha ? e.costo / ha : null, fechas: [...new Set(e.fechas)].sort() })),
+    labores: ordenar(labores).map(e => ({ ...e, usdHa: ha ? e.costo / ha : null, fechas: [...new Set(e.fechas)].sort() })),
+    sinPrecio: [...sinPrecio], haDistintas: [...haDistintas], filas: rows.length,
+  };
+}
 
-  // Siembras: la fila de semilla (y su fila SIEMBRA del mismo día) de cada cultivo; la última si hubo resiembra
-  const semillas = mias.filter(f => categoriaPC(f, catDe) === "semilla").sort((a, b) => b.fecha.localeCompare(a.fecha));
+export function analizarLote({ filas, campoId, lote, apunta, parte = () => 1, monitoreos = [], catDe }) {
+  const mias = filas.filter(f => f.campo === campoId && apunta(f.lote, lote)
+    && !(f.fecha < DESDE_PULVERIZACIONES && (/^PULVERIZADA/i.test(f.producto) || categoriaPC(f, catDe) === "fito")));
+  const ha = Number(lote.ha) || Math.max(0, ...mias.map(f => f.ha || 0)) || 0;
+  const opts = { ha, parte, catDe };
+
+  // Siembras: la fila de semilla de cada cultivo; la última si hubo resiembra
   const siembras = [];
-  semillas.forEach(f => {
-    const cv = (f.cultivo || "").toUpperCase();
+  mias.filter(f => categoriaPC(f, catDe) === "semilla").sort((a, b) => b.fecha.localeCompare(a.fecha)).forEach(f => {
+    const cv = cultivoPC(f.cultivo);
     if (siembras.some(s => s.cultivo === cv)) return;
-    const esp = especieSemilla(f.producto, cv);
-    const porBolsa = SEMILLAS_POR_BOLSA_PC[esp] || null;
+    const porBolsa = SEMILLAS_POR_BOLSA_PC[especieSemilla(f.producto, cv)] || null;
     siembras.push({ cultivo: cv, fecha: f.fecha, material: f.producto, dosis: f.dosis,
       unidad: porBolsa ? "bolsas/ha" : "kg/ha", sembradasHa: porBolsa && f.dosis ? Math.round(f.dosis * porBolsa) : null });
   });
-  // Lotes con fila SIEMBRA pero sin la semilla cargada
-  mias.filter(f => /^SIEMBRA/i.test(f.producto)).forEach(f => {
-    const cv = (f.cultivo || "").toUpperCase();
+  mias.filter(f => /^SIEMBRA/i.test(f.producto)).forEach(f => {   // fila SIEMBRA sin la semilla cargada
+    const cv = cultivoPC(f.cultivo);
     if (!siembras.some(s => s.cultivo === cv)) siembras.push({ cultivo: cv, fecha: f.fecha, material: "", dosis: null, unidad: "", sembradasHa: null, sinSemilla: true });
   });
   siembras.sort((a, b) => a.fecha.localeCompare(b.fecha));
 
-  // Coeficiente de logro: último monitoreo con plantas contadas
-  const conPlantas = monitoreos.filter(m => Number(m.plantasHa) > 0);
-  const m = conPlantas[0] || null;
-  let logro = null;
-  if (m) {
-    const s = siembras.find(x => baseCvPC(x.cultivo) === baseCvPC(m.cultivo)) || siembras[siembras.length - 1];
+  // Coeficiente de logro de un cultivo: último monitoreo con plantas contadas de ese cultivo
+  const logroDe = cv => {
+    const m = monitoreos.find(x => Number(x.plantasHa) > 0 && (!cv || cultivoPC(x.cultivo) === cv));
+    if (!m) return null;
+    const s = siembras.find(x => x.cultivo === cultivoPC(m.cultivo)) || (cv ? null : siembras[siembras.length - 1]);
     const sembradas = Number(m.sembradasHa) || s?.sembradasHa || null;
-    logro = { fecha: m.fecha, plantasHa: Number(m.plantasHa), sembradasHa: sembradas,
+    return { fecha: m.fecha, plantasHa: Number(m.plantasHa), sembradasHa: sembradas,
       coef: sembradas ? Number(m.plantasHa) / sembradas : null, deMonitoreo: !!Number(m.sembradasHa) };
-  }
+  };
 
-  const ordenar = xs => [...xs.values()].sort((a, b) => b.costo - a.costo);
+  // Doble cultivo: cada cultivo con su propio gasto, según la columna "cultivo" de la planilla.
+  // Va primero la fina (o el de primera) y después el de segunda.
+  const grupos = new Map();
+  mias.forEach(f => { const cv = cultivoPC(f.cultivo); (grupos.get(cv) || grupos.set(cv, []).get(cv)).push(f); });
+  const cultivos = [...grupos.entries()].map(([cv, rows]) => {
+    const s = siembras.find(x => x.cultivo === cv) || null;
+    return { cultivo: cv, ...resumir(rows, opts), siembra: s, logro: logroDe(cv),
+      desde: s?.fecha || rows.map(f => f.fecha).sort()[0] };
+  }).sort((a, b) => (ES_FINA.test(b.cultivo) - ES_FINA.test(a.cultivo)) || String(a.desde).localeCompare(String(b.desde)));
+  const porCultivo = Object.fromEntries(cultivos.map(c => [c.cultivo, c.total]));
+
   return {
-    ha, total, usdHa: ha ? total / ha : null, cat, porCultivo, productores: [...productores],
-    insumos: ordenar(insumos).map(e => ({ ...e, dosisHa: ha ? e.cantidad / ha : null, usdHa: ha ? e.costo / ha : null,
-      fechas: [...new Set(e.fechas)].sort() })),
-    labores: ordenar(labores).map(e => ({ ...e, usdHa: ha ? e.costo / ha : null, fechas: [...new Set(e.fechas)].sort() })),
-    siembras, logro, filas: mias.length, sinPrecio: [...sinPrecio], haDistintas: [...haDistintas],
-    ultimaFecha: mias.map(f => f.fecha).sort().pop() || null,
+    ha, ...resumir(mias, opts), porCultivo, cultivos,
+    productores: [...new Set(mias.map(f => f.productor).filter(Boolean))],
+    siembras, logro: logroDe(null), ultimaFecha: mias.map(f => f.fecha).sort().pop() || null,
   };
 }
 // Matcheo de la planilla con los lotes del mapa, sobre el de la app (refApuntaALote):
