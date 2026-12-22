@@ -583,14 +583,19 @@ const FERTILIZACIONES_FALLBACK = [
 
 
 
+// Productor de cada campo (planilla ROTACIONES S-MIX, col. productor, y CLIENTES Y CAMPOS de LABORES).
 const PRODUCTOR = {
-  "L3H":"Sucesión/Haydee","LA CUCA":"Andrés","LOS ABUELOS":"Haydee","DOÑA TERESA":"Enrique",
-  "DON ANTONIO":"Mariano","LA FLECHA":"Matías","LA CHOLITA":"Faroux M. Graciela","LA DORA":"Matean SAS",
-  "LAS TIAS":"Lorenzo","LOS NIETOS":"Enrique/Andrés","EL TORELLO":"Mariano/Andrés",
-  "EL CIPRES":"Mariano/Matías/Andrés","DON MARCELINO":"Enrique","EL ABUELO":"Enrique",
-  "EL DESCANSO":"Mariano/Andrés","DON RAMON":"—","LA MARIA OLIVA":"—","EL 5":"—",
-  "LA ADORACION":"—","LA CARLOTA":"—","LA ILUSION":"—",
+  "L3H":"Haydee · Mariano/Matías/Andrés (6, 9B, 22)","LA CUCA":"Enrique/Andrés","LOS ABUELOS":"Andrés",
+  "DOÑA TERESA":"Matean SAS","DON ANTONIO":"Matean SAS","LA FLECHA":"Matean SAS","LA ILUSION":"Matean SAS",
+  "LA CHOLITA":"Faroux M. Graciela","LA DORA":"Suc","LAS TIAS":"Suc",
+  "EL DESCANSO":"Mariano/Andrés","LA MARIA OLIVA":"Haydee","EL 5":"Haydee",
+  "LOS NIETOS":"Enrique","EL TORELLO":"Enrique","EL CIPRES":"Enrique","DON MARCELINO":"Enrique",
+  "EL ABUELO":"Enrique","DON RAMON":"Enrique","LA ADORACION":"Enrique","LA CARLOTA":"Enrique",
 };
+// Lotes con otro productor que el resto del campo
+const PRODUCTOR_LOTE = { "L3H|6":"Mariano/Matías/Andrés", "L3H|9B":"Mariano/Matías/Andrés", "L3H|22":"Mariano/Matías/Andrés" };
+const productorDe = (campoId, loteId) => PRODUCTOR_LOTE[`${campoId}|${String(loteId).toUpperCase()}`]
+  || (campoId==="L3H" ? "Haydee" : PRODUCTOR[campoId]) || "";
 const COLOR_PROV = { PELAYO:"#2E7D32", QUEMU:"#C0392B", PROPIO:"#1E5FA8" };
 // Tipos de tratamiento y cultivos, para los desplegables de la orden
 const TIPOS_TRATAMIENTO = ["Barbecho corto","Barbecho largo","Presiembra","Preemergente",
@@ -1116,13 +1121,13 @@ const PRODUCTOS_BASE = [
 // Campos que siembra cada productor (hoja "CLIENTES Y CAMPOS" de la planilla de labores). En Nueva labor,
 // al elegir el productor sus campos van primero en la lista (los demás siguen estando).
 const CAMPOS_DE_PRODUCTOR = {
-  "ENRIQUE": ["LOS NIETOS","EL TORELLO","EL CIPRES","DON MARCELINO","EL ABUELO"],
+  "ENRIQUE": ["LOS NIETOS","EL TORELLO","EL CIPRES","DON MARCELINO","EL ABUELO","DON RAMON","LA ADORACION","LA CARLOTA"],
   "ANDRES": ["LOS ABUELOS"],
   "ENRIQUE - ANDRES": ["LA CUCA"],
   "MARIANO - ANDRES": ["EL DESCANSO"],
   "MARIANO - MATIAS - ANDRES": ["L3H"],
   "HAYDEE": ["L3H","LA MARIA OLIVA","EL 5"],
-  "MATEAN SAS": ["DOÑA TERESA","DON ANTONIO","LA FLECHA"],
+  "MATEAN SAS": ["DOÑA TERESA","DON ANTONIO","LA FLECHA","LA ILUSION"],
   "FAROUX MARIA GRACIELA": ["LA CHOLITA"],
   "SUC": ["LA DORA","LAS TIAS"],
 };
@@ -6916,6 +6921,7 @@ function ModalHistorial({loteInfo, onClose, aplicaciones=[], fertilizaciones=[],
           <div>
             <div style={{fontSize:11,letterSpacing:"0.15em",textTransform:"uppercase",opacity:0.6}}>{campo.nombre}</div>
             <div style={{fontSize:22,fontWeight:700,marginTop:2}}>Lote {lote.label||lote.id}</div>
+            {productorDe(campo.id, lote.id)&&<div style={{fontSize:12,opacity:0.6,marginTop:2}}>{productorDe(campo.id, lote.id)}</div>}
             {lote.ha&&<div style={{fontSize:13,opacity:0.7,marginTop:2}}>{lote.ha} ha</div>}
           </div>
           <button onClick={onClose} style={{background:"none",border:"none",fontSize:26,cursor:"pointer",lineHeight:1,color:TINTA,padding:4}}>×</button>
