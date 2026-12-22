@@ -73,6 +73,28 @@ async function mantenimiento(req, res, sheets) {
   return res.status(200).json({ ok: true, aplicados: datos.length, saltados });
 }
 
+// ── Análisis pre-campaña (pestaña del lote en la app, src/precampana.js) ──
+//   GET ?precampana=1 → { filas: [{fecha, productor, campo, lote, producto, dosis, ha, total, precio, costo, cultivo, esLabor}] }
+// Lo ven el administrador y los accesos de solo lectura (claveOk). Va acá y no en un archivo nuevo de api/
+// para no sumar otra función de Vercel.
+let precampanaCache = null;
+async function registroPrecampana() {
+  if (precampanaCache && Date.now() - precampanaCache.t < 2 * 60e3) return precampanaCache.d;
+  const sheets = google.sheets({ version: "v4", auth: getAuth() });
+  const r = await sheets.spreadsheets.values.get({ spreadsheetId: PLANILLA_LABORES, range: `${HOJA}!A2:L20000` });
+  const num = v => { const t = String(v ?? "").trim(); if (!t) return null; const x = Number(t.includes(",") ? t.replace(/\./g, "").replace(",", ".") : t); return isNaN(x) ? null : x; };
+  const fecha = v => { const m = String(v || "").match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}` : ""; };
+  const filas = (r.data.values || []).filter(f => f[0] && f[5] && fecha(f[0])).map(f => ({
+    fecha: fecha(f[0]), productor: String(f[1] || "").trim(), campo: String(f[2] || "").trim().toUpperCase(),
+    lote: String(f[3] || "").trim().replace(/,0+$/, ""), producto: String(f[5] || "").trim(),
+    dosis: num(f[6]), ha: num(f[7]), total: num(f[8]), precio: num(f[9]), costo: num(f[10]),
+    cultivo: String(f[11] || "").trim().toUpperCase(), esLabor: !String(f[6] || "").trim(),
+  }));
+  const d = { filas, leido: new Date().toISOString() };
+  precampanaCache = { t: Date.now(), d };
+  return d;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -83,6 +105,10 @@ export default async function handler(req, res) {
     catch (e) { console.error(e); return res.status(500).json({ error: e.message || String(e) }); }
   }
   if (!(await claveOk(req, res))) return;
+  if (req.method === "GET" && req.query?.precampana) {
+    try { return res.status(200).json(await registroPrecampana()); }
+    catch (e) { console.error(e); return res.status(500).json({ error: e.message || String(e) }); }
+  }
   if (req.method !== "POST") return res.status(405).json({ error: "Method not allowed" });
 
   try {
