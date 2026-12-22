@@ -6866,7 +6866,7 @@ function SeccionPrecampana({campo, lote, monit}){
         {a.sinPrecio.length > 0 && <div>⚠️ Sin precio en la planilla: {a.sinPrecio.join(", ")}.</div>}
         {a.haDistintas.length > 0 && <div>⚠️ La planilla le pone {a.haDistintas.map(fmt1).join(" / ")} ha y el mapa {fmt1(a.ha)} ha. Tomé el U$S/ha de la planilla sobre las ha del mapa: revisar cuál está bien.</div>}
       </div>}
-      <div style={{marginTop:6,fontSize:10.5,opacity:0.5}}>Registro leído {datos?.leido ? new Date(datos.leido).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit"}) : ""}. U$S/ha sobre las ha del lote en el mapa.</div>
+      <div style={{marginTop:6,fontSize:10.5,opacity:0.5}}>Registro leído {datos?.leido ? new Date(datos.leido).toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false}) : ""} · U$S/ha sobre las ha del lote en el mapa. Pulverizaciones desde el 1/7.</div>
     </div>
   );
 }

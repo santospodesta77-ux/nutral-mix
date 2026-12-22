@@ -11,6 +11,10 @@
 // U$S/ha = gasto asignado al lote ÷ hectáreas del lote en el mapa (igual que la planilla MARGENES).
 // Una fila de la planilla que nombra varios lotes ("2,4 y 5") se reparte entre ellos según sus hectáreas.
 
+// Las pulverizaciones (fitosanitarios y su labor) cuentan desde el 1 de julio: lo anterior es de la campaña 25/26.
+// Siembras y fertilizaciones de la fina 2026 hechas antes (ej. centeno de mayo) sí cuentan.
+export const DESDE_PULVERIZACIONES = "2026-07-01";
+
 export const SEMILLAS_POR_BOLSA_PC = { MAIZ: 80000, GIRASOL: 180000, SORGO: 200000 };
 
 const ES_LABOR = /^(PULVERIZADA|INCORPORADA|VOLEADA|PARATIL|RASTRA|ROLOS|SIEMBRA|FINA FERT|MZ PP|SJ PP|GR PP|SJ 2DA|MZ FERT|GR FERT|SJ FERT|COSECHA|FLETE|DESMALEZ)/i;
@@ -51,7 +55,8 @@ const especieSemilla = (n, cultivo) => {
 // parte(fila): fracción del costo de la fila que le toca a este lote (1 si la fila es sólo de este lote)
 // monitoreos: los de la app, de este lote, más nuevos primero ({fecha, plantasHa, sembradasHa, logro, cultivo})
 export function analizarLote({ filas, campoId, lote, apunta, parte = () => 1, monitoreos = [], catDe }) {
-  const mias = filas.filter(f => f.campo === campoId && apunta(f.lote, lote));
+  const mias = filas.filter(f => f.campo === campoId && apunta(f.lote, lote)
+    && !(f.fecha < DESDE_PULVERIZACIONES && (/^PULVERIZADA/i.test(f.producto) || categoriaPC(f, catDe) === "fito")));
   const ha = Number(lote.ha) || Math.max(0, ...mias.map(f => f.ha || 0)) || 0;
   const cat = { labor: 0, semilla: 0, fert: 0, fito: 0 };
   const porCultivo = {};
